@@ -1,5 +1,6 @@
 // A small open-pit complex at shift change. Units in the outdoor scene are metres.
-import {grade,buildLand,animateLand} from './landscape.js';
+import {grade,buildLand,animateLand} from './landscape.js?v=forest2';
+export {landscapeReady} from './landscape.js?v=forest2';
 import * as T from './vendor/three.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z), tau=2*Math.PI, pi=Math.PI;
 let seed=1711;
@@ -734,9 +735,13 @@ export function createWorld(canvas,onFail){
   const spot=road(t);
   if(arrive>0){
    const side=V(spot.x,0,spot.z).sub(V(a[0],0,a[1])).normalize();
-   const distance={tutor:14.78,rock:11.8,path:12,blast:17.35,ore:11.9,olist:14.48}[id]||14;
+   const distance={tutor:14.78,rock:11.8,path:12,blast:10.3,ore:8.8,olist:14.48}[id]||14;
    const approach=dest.clone().addScaledVector(side,distance+1.9*(1-arrive));
-   approach.y=7+grade(a[0],a[1])+1.65*arrive;pos.copy(approach);aim.copy(dest);
+   const lateral={tutor:6.8,blast:-8.0,ore:-6.7}[id]||0;
+   approach.x+=side.z*lateral;approach.z-=side.x*lateral;
+   approach.y=7+grade(a[0],a[1])+1.65*arrive+(id==='blast'?2.75:0);
+   pos.copy(approach);aim.copy(dest);
+   if(id==='blast'||id==='tutor')aim.y+=.72;
   }
   if(seat>0){
    const turn=clamp(arrive*5);
@@ -770,7 +775,7 @@ export function createWorld(canvas,onFail){
    o.position.set(19*Math.sin(u)+j,10+Math.sin(u*3)+j*.45,9*Math.cos(u));
    o.rotation.set(0,u+pi*.5,.25*Math.sin(time*3+j));
   });
-  animateLand(time,night);
+  animateLand(time,night,arrive>0?Math.max(0,pos.distanceTo(dest)-2.95):0);
   trucks[1].position.x=-14.38+Math.sin(time*.44)*.45;
   if(s.room){
    const n=id==='olist'?2:3;

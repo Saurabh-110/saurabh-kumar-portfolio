@@ -41,7 +41,13 @@ GitHub Pages serves the root of the main branch. No API key, database or build s
 
 Drag the scene to orbit when WebGL 2 is available. Browsers without WebGL use an illustrated map and a sequence of 180 pre-rendered passenger frames. The reduced-motion setting skips the ride and opens project details directly.
 
-The island, buildings, driver, vehicle and pass are stylized illustrations. The Olist room displays historical results for January 2017 through August 2018. BlastIQ was evaluated on simulated data.
+The island is a real-time 3D diorama. The buildings, driver, vehicle and pass are stylized illustrations. The Olist room displays historical results for January 2017 through August 2018. BlastIQ was evaluated on simulated data.
+
+### Landscape rendering
+
+The two original AI-generated texture atlases are stored locally. [Escarpment](assets/escarpment.webp) supplies dry rock, damp slate, groundcover and exposed mine strata. [Canopy](assets/canopy.webp) supplies branches, flowers and hanging ferns. The renderer maps these materials onto procedural terrain, individual boulders and curved foliage meshes. Falling water follows a parabolic path from an uneven crest. A shader adds ripples, reflections, foam and fine streams, and instanced droplets break up the splash.
+
+The scene uses a cached shadow map and reduces pixel density after a sustained drop in frame rate. Enable reduced motion in your device settings to explore stationary views. If WebGL or the texture files are unavailable, the portfolio keeps the illustrated tour and project links available.
 
 ## Dependencies
 

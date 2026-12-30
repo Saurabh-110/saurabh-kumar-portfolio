@@ -18,13 +18,13 @@ let scrollPos=0,offset=0,parked=null,trip=null,holding=null;
 let zoom=1,orbit=0,tilt=0,drag,pointerX=0,pointerY=0;
 let ready=false,render,dirty=true,frame=0,last=0,ratio=1,slow=0,lastPin=false;
 const spriteSheets=[],poster=new Image(),boarding=new Image();
-poster.src='assets/drive.webp';boarding.src='assets/board.webp';
+poster.src='assets/drive.webp?v=forest2';boarding.src='assets/board.webp?v=forest2';
 const markers=[[.56503,.24405],[.31628,.477],[.57637,.39946],[.69596,.32481]];
 const pinned=$('#markers'),mode=$('#theme');
 function loadSheet(i){
  const n=Math.floor((i%180+180)%180/20);
  if(!spriteSheets[n]){
-  const img=new Image();img.src='assets/road-'+n+'.webp';spriteSheets[n]=img;
+  const img=new Image();img.src='assets/road-'+n+'.webp?v=forest2';spriteSheets[n]=img;
  }
  return spriteSheets[n];
 }
@@ -130,7 +130,11 @@ function tick(now){
  if(document.hidden||panel.open)return;
  const dt=now-last;
  if(!trip&&!dirty&&dt<30){wake();return;}
- if(ready&&dt>110&&dt<1000){if(++slow>=5){ratio=Math.max(.58,ratio*.78);slow=0;}}
+ // Sustained slow frames lower pixel cost on integrated graphics.
+ if(ready&&!reduce.matches&&last&&!dirty){
+  slow=dt>61?slow+1:Math.max(0,slow-1);
+  if(slow>=6){ratio=Math.max(.59,ratio*.81);slow=0;}
+ }
  last=now;dirty=false;
  model.time=reduce.matches?0:now*.001;
  if(trip)travel(now);else scrolling();
@@ -146,7 +150,7 @@ mode.onclick=()=>{
  model.night=!model.night;document.body.classList.toggle('night',model.night);
  mode.setAttribute('aria-pressed',String(model.night));
  mode.querySelector('use').setAttribute('href',model.night?'#sun':'#moon');
- still.querySelector('img').src='assets/'+(model.night?'night':'island')+'.webp';
+ still.querySelector('img').src='assets/'+(model.night?'night':'island')+'.webp?v=forest2';
  dirty=true;wake();
 };
 function reset(){zoom=1;orbit=tilt=0;dirty=true;wake();}
@@ -177,7 +181,7 @@ function dot(node,t){
 let rides=0,focusReturn;
 function depart(id){
  if(!keys.includes(id))return;
- const destinationImage=new Image();destinationImage.src='assets/'+id+'.webp';
+ const destinationImage=new Image();destinationImage.src='assets/'+id+'.webp?v=forest2';
  if(panel.open)panel.close();
  const checkpoint=holding;
  if(holding)history.replaceState(null,'','#'+id+'-notes');
@@ -238,7 +242,7 @@ function openPanel(id){
  if(detail){
    const key=id.slice(0,-6);
    if(keys.includes(key)){
-    const img=new Image();img.src='assets/'+key+'.webp';img.alt=key==='olist'?'Olist order volume, delivery rates and seller ranks':key==='path'?'Pathfinding grid in the algorithm lab':stops[key][2]+' on the island';img.className='shot';sheet.querySelector('.lead').after(img);
+    const img=new Image();img.src='assets/'+key+'.webp?v=forest2';img.alt=key==='olist'?'Olist order volume, delivery rates and seller ranks':key==='path'?'Pathfinding grid in the algorithm lab':stops[key][2]+' on the island';img.className='shot';sheet.querySelector('.lead').after(img);
    }
    const next=keys[(keys.indexOf(key)+1)%keys.length];
    const link=document.createElement('a');link.className='again';link.href='#'+next+'-notes';link.textContent='Next stop · '+stops[next][2]+' →';sheet.append(link);
@@ -301,7 +305,8 @@ window.addEventListener('keydown',e=>{
 onScroll();scrolling();pinned.hidden=false;fallback();
 const initial=location.hash.slice(1);
 if(['work','experience','about'].includes(initial)||initial.endsWith('-notes'))navigate(initial);
-import('./world.js?v=relief1').then(({createWorld})=>{
+import('./world.js?v=forest2').then(async ({createWorld,landscapeReady})=>{
+ await landscapeReady;
  const draw=createWorld(canvas,disableWorld);
  render=draw;ready=true;dirty=true;
  renderFrame();if(ready){film.hidden=true;document.body.classList.add('live');wake()}
