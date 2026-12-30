@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saurabh Kumar — Résumé</title>
+<link rel="icon" href="assets/mark.svg">
+<style>
+*{box-sizing:border-box}
+body{background:#f8f7ef;color:#153631;margin:0;font:16px/1.5 Arial,sans-serif}
+main,nav{margin:auto;width:min(92%,850px)}
+nav,header,article div{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+nav{padding:26px 0}
+button{font:inherit;color:white;background:#153631;border:none;border-radius:30px;padding:10px 20px;cursor:pointer}
+a{color:#19594c;text-underline-offset:3px}
+main{padding:clamp(20px,5vw,56px);margin-bottom:60px;background:white;border:1px solid #ced6ce}
+h1{font:normal clamp(40px,8vw,56px)/1.1 "Times New Roman",serif;margin:0;letter-spacing:-2px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:2px;margin:26px 0 12px;padding-bottom:5px;border-bottom:1px solid}
+h3{font-size:1em;margin:0}
+p{margin:5px 0}
+article{margin:0 0 14px}
+span{font-size:.9em;color:#475751}
+@page{size:A4;margin:15mm 16mm}
+@media print{
+  nav{display:none}body{background:white;color:#142a26;font-size:10.6pt;line-height:1.36}
+  main{padding:0;border:none;width:100%;margin:0}
+  h1{font-size:30pt}h2{margin:16px 0 8px}article{margin:0 0 10px;break-inside:avoid}
+  a{color:inherit}
+}
+</style>
+</head>
+<body>
+<nav><a href="index.html">← Portfolio</a><button onclick="window.print()">Print / Save PDF</button></nav>
+<main>
+<header><h1>Saurabh Kumar</h1><div><a href="https://github.com/Saurabh-110">GitHub</a> · <a href="https://www.linkedin.com/in/saurabh-kumar-7692b1223/">LinkedIn</a> · <a href="https://saurabh-110.github.io/saurabh-kumar-portfolio/">Portfolio</a></div></header>
+<p>Mining engineering graduate from IIT Kharagpur with experience in data analysis, machine learning and full-stack software development.</p>
+<h2>Education</h2>
+<article><div><h3>Indian Institute of Technology Kharagpur</h3><span>2026</span></div>
+<p>B.Tech. and M.Tech. in Mining Engineering</p></article>
+<h2>Experience</h2>
+<article><div><h3>Camphy Private Limited · Technology Development Associate</h3><span>Aug – Nov 2026</span></div>
+<p>Worked on map search using PostGIS and MapLibre, ranked location recommendations using Python and FastAPI, and tested real-time SOS alerts with Socket.IO.</p></article>
+<article><div><h3>IITianCraft · Software Development Intern</h3><span>Applied AI and NLP</span></div>
+<p>Built a retrieval-augmented support assistant with LangChain and the OpenAI API. Evaluated document retrieval with cosine similarity and streamed answers to React using server-sent events.</p></article>
+<article><div><h3>EnerzyFlow · Full Stack Web Development Intern</h3><span>May – Jun 2025</span></div>
+<p>Built responsive product pages and developed a Node.js, Express and MongoDB workflow for collecting and organizing customer inquiries.</p></article>
+<h2>Selected projects</h2>
+<article><div><h3>E-commerce operations intelligence</h3><span>PostgreSQL, Python, Streamlit</span></div>
+<p>Reconciled 99,441 Olist orders using SQL aggregations. Benchmarked sellers across 91,862 matched orders by destination state and month. One seller moved from 12th to 2nd in priority for investigation.</p></article>
+<article><div><h3><a href="https://github.com/Saurabh-110/blast-ppv-prediction">BlastIQ · M.Tech. thesis</a></h3><span>scikit-learn, XGBoost, SHAP</span></div>
+<p>Compared five regressors on 1,200 simulated blasts. Random Forest achieved R² of 0.9919 and mean absolute error of 0.2374 mm/s on 240 held-out cases. Used SHAP to explain the XGBoost model.</p></article>
+<article><div><h3><a href="https://github.com/Saurabh-110/LeetCode-AI-Tutor">LeetCode AI Tutor</a></h3><span>JavaScript, Flask, Gemini API</span></div>
+<p>Built a Chrome extension that uses problem context and a timer to offer progressive coding hints through a local Flask service.</p></article>
+<h2>Technical skills</h2>
+<p><b>Analytics</b> &nbsp; SQL, PostgreSQL, Python, pandas, NumPy, Excel, Streamlit</p>
+<p><b>Machine learning</b> &nbsp; scikit-learn, XGBoost, SHAP, TensorFlow, Keras</p>
+<p><b>Development</b> &nbsp; JavaScript, TypeScript, React, Node.js, Flask, FastAPI, C++, Git</p>
+<h2>Leadership</h2>
+<p>Organized events for the Mining Engineering Society at IIT Kharagpur and coordinated scholarship exams across Chhattisgarh for Dakshana Foundation.</p>
+</main>
+</body>
+</html>

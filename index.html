@@ -1,399 +1,183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saurabh Kumar - Software Developer</title>
-    <meta name="description"
-        content="Saurabh Kumar - Software Developer specializing in modern web technologies and Data Structures & Algorithms">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7ef">
+  <title>Saurabh Kumar — Data, machine learning &amp; software</title>
+  <meta name="description" content="Saurabh Kumar, IIT Kharagpur. Explore six projects in marketplace analytics, machine learning, mining engineering and software development.">
+  <meta property="og:title" content="Saurabh Kumar — Selected work">
+  <meta property="og:description" content="From marketplace delivery delays to ground vibration. Projects in data, machine learning and software.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="index.js" defer></script>
 </head>
-
-<body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="logo">SK</div>
-            <ul class="nav-menu">
-                <li><a href="#home" class="nav-link">Home</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#projects" class="nav-link">Projects</a></li>
-                <li><a href="#experience" class="nav-link">Experience</a></li>
-                <li><a href="#contact" class="nav-link">Contact</a></li>
-            </ul>
-            <button class="theme-toggle" id="themeToggle">
-                <i class="fas fa-moon"></i>
-            </button>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle">
-                <i class="fas fa-bars"></i>
-            </button>
+<body id="home">
+<a class="skip" href="#work">Skip to work</a>
+<header class="wrap">
+  <a class="brand" href="#home" aria-label="Saurabh Kumar home"><img src="assets/mark.svg" alt="" width="40" height="40">Saurabh Kumar</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
+  <a class="outline" href="#contact">Get in touch <span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></a>
+</header>
+<main>
+  <section class="hero wrap" aria-label="Introduction">
+    <div>
+      <div class="eyebrow"><i></i>IIT Kharagpur &nbsp;/&nbsp; Mining Engineering</div>
+      <h1>Saurabh<br><em>Kumar</em><span>.</span></h1>
+      <p>I use data and machine learning to study problems like late deliveries and ground vibration. I build software to make the results easier to explore.</p>
+      <div class="actions"><a class="solid" href="#work">Explore work <span aria-hidden="true">↓</span></a><a class="textlink" href="resume.html">View résumé <span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></a></div>
+    </div>
+    <figure class="landscape">
+      <canvas id="terrain" width="1440" height="1080" role="img" aria-label="Illustration of a mountain range drawn as a series of elevation profiles beneath an orange sun"></canvas>
+      <figcaption><span>Fig. 01 &nbsp;/&nbsp; Generated terrain</span><button id="redraw" type="button"><span aria-hidden="true">↻</span> Redraw</button></figcaption>
+    </figure>
+  </section>
+  <section class="wrap section" id="work">
+    <div class="section-head">
+      <h2>Selected work<sup>06</sup></h2>
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button type="button" aria-pressed="true" data-filter="all">All</button>
+        <button type="button" aria-pressed="false" data-filter="data">Analytics</button>
+        <button type="button" aria-pressed="false" data-filter="ml">Machine learning</button>
+        <button type="button" aria-pressed="false" data-filter="dev">Software</button>
+      </div>
+    </div>
+    <div id="count" role="status" class="sr"></div>
+    <div class="projects">
+      <article class="card" data-tags="data" id="olist">
+        <a class="open" href="#olist-notes" aria-haspopup="dialog">
+          <div class="art olist"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
+          <div class="meta">Operations analytics</div>
+          <h3>E-commerce operations intelligence<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
+          <p>Which sellers should a delivery team investigate first? Adjusting for destination and month moved one seller from 12th to 2nd.</p>
+        </a>
+        <div class="notes" id="olist-notes">
+          <div class="meta">SQL · PostgreSQL · Python · Streamlit</div>
+          <h4>Approach</h4><p>An order can have several items, payments and reviews. I summarized each table by order before joining them, so each of the 99,441 Olist orders counted once.</p>
+          <h4>What I found</h4><p>Across 91,862 matched orders, I compared each seller with peers shipping to the same state in the same month. One seller had 66 late deliveries against 24.67 expected. That put the seller second by excess delays, up from twelfth by volume.</p>
+          <h4>Context</h4><p>The dashboard’s January 2017 to August 2018 window had 6,531 late deliveries out of 96,203 with valid dates. A 6.79% late rate is a starting point for investigating delays. It does not establish seller responsibility.</p>
+          <a class="solid" href="#contact">Discuss this project ↓</a>
         </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="container">
-            <div class="hero-content">
-                <div class="hero-text">
-                    <h1>Saurabh Kumar</h1>
-                    <div class="subtitle">Software Developer</div>
-                    <p class="tagline">Crafting digital experiences with modern technologies and creative solutions.
-                        Passionate about clean code, user experience, and bringing ideas to life.</p>
-                    <div class="cta-buttons">
-                        <a href="#projects" class="btn btn-primary">
-                            <i class="fas fa-code"></i>
-                            View My Work
-                        </a>
-                        <a href="#contact" class="btn btn-secondary">
-                            <i class="fas fa-envelope"></i>
-                            Get In Touch
-                        </a>
-                    </div>
-                </div>
-                <div class="hero-image">
-                    <div class="profile-image">
-                        <!-- <i class="fas fa-user"></i> -->
-                        <img src="assets/profilePic.png" alt="display pic" width="399px">
-                    </div>
-                </div>
-            </div>
+      </article>
+      <article class="card" data-tags="ml" id="blast">
+        <a class="open" href="#blast-notes" aria-haspopup="dialog">
+          <div class="art blast"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
+          <div class="meta">Machine learning · Thesis</div>
+          <h3>BlastIQ<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
+          <p>I compared five models on 1,200 simulated blasts to see how closely they could estimate peak ground vibration.</p>
+        </a>
+        <div class="notes" id="blast-notes">
+          <div class="meta">Python · scikit-learn · XGBoost · SHAP</div>
+          <h4>Approach</h4><p>I generated a dataset with nine inputs and trained each model on the same 960 cases. I measured errors on the remaining 240 after converting predictions back to millimetres per second.</p>
+          <h4>What I found</h4><p>Random Forest had the lowest mean absolute error at 0.2374 mm/s with an R² of 0.9919 in the saved run. SHAP ranked scaled distance first for XGBoost.</p>
+          <h4>Context</h4><p>The simulator uses scaled distance to generate its target, so strong performance is expected. Testing on independent field data would be essential before drawing conclusions about real sites.</p>
+          <a class="solid" href="https://github.com/Saurabh-110/blast-ppv-prediction">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
         </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="about">
-        <div class="container">
-            <h2 class="section-title fade-in">About Me</h2>
-            <div class="about-content">
-                <div class="slide-in-left">
-                    <p class="about-text">
-                        I'm a dedicated Software Developer and Mining Engineering professional with a strong foundation
-                        in problem-solving
-                        and a knack for bringing ideas to life through technology. My journey began at IIT Kharagpur,
-                        where I'm pursuing a dual
-                        degree in Mining Engineering and Safety Engineering, diving deep into computational methods,
-                        robotics, and data
-                        structures.
-                    </p>
-                    <p class="about-text">
-                        I specialize in React, Node.js, and cloud technologies, with a keen eye for design and user
-                        experience. When I'm not coding, you'll find me exploring new technologies, contributing to open
-                        source projects, or mentoring aspiring developers.
-                    </p>
-                    <p class="about-text">
-                        Throughout my academic and project experiences, I've honed my skills in building intuitive user
-                        interfaces, writing
-                        clean and efficient code, and collaborating within dynamic teams. Whether it's a Chrome
-                        Extension to enhance user
-                        experience or a C++ based Library Management System, I enjoy tackling challenges and delivering
-                        solutions that
-                        matter.
-                    </p>
-                    
-                </div>
-            </div>
-            <div class="container">
-                <h2 class="section-title fade-in">Skills</h2>
-                <div class="skills-grid slide-in-right">
-                    <div class="skill-item">
-                        <div class="skill-header">
-                            <span class="skill-name">C/C++</span>
-                            <span class="skill-percentage">95%</span>
-                        </div>
-                        <div class="skill-bar">
-                            <div class="skill-progress" data-width="95"></div>
-                        </div>
-                    </div>
-                    <div class="skill-item">
-                        <div class="skill-header">
-                            <span class="skill-name">JavaScript</span>
-                            <span class="skill-percentage">90%</span>
-                        </div>
-                        <div class="skill-bar">
-                            <div class="skill-progress" data-width="90"></div>
-                        </div>
-                    </div>
-                    <div class="skill-item">
-                        <div class="skill-header">
-                            <span class="skill-name">Python</span>
-                            <span class="skill-percentage">85%</span>
-                        </div>
-                        <div class="skill-bar">
-                            <div class="skill-progress" data-width="85"></div>
-                        </div>
-                    </div>
-                    <div class="skill-item">
-                        <div class="skill-header">
-                            <span class="skill-name">React</span>
-                            <span class="skill-percentage">80%</span>
-                        </div>
-                        <div class="skill-bar">
-                            <div class="skill-progress" data-width="80"></div>
-                        </div>
-                    </div>
-                    <div class="skill-item">
-                        <div class="skill-header">
-                            <span class="skill-name">Node.js</span>
-                            <span class="skill-percentage">80%</span>
-                        </div>
-                        <div class="skill-bar">
-                            <div class="skill-progress" data-width="80"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="res-btn">
-                <a href="assets/softCV.pdf" class="btn btn-primary" download>
-                    <i class="fas fa-download"></i>
-                    Download Resume
-                </a>
-            </div>
-            
-    </section>
-
-    <!-- Projects Section -->
-    <section id="projects" class="projects">
-        <div class="container">
-            <h2 class="section-title fade-in">Featured Projects</h2>
-            <div class="projects-grid">
-                <div class="project-card">
-                    <div class="project-image">
-                        <i class="fas fa-book"></i>
-                    </div>
-                    <div class="project-content">
-                        <h3 class="project-title">Library Management System</h3>
-                        <p class="project-description">
-                            Developed a robust system in C++ with OOPs, dynamic inventory management, custom ID
-                            validation, and automated due-date calculations.
-                        </p>
-                        <div class="project-tech">
-                            <span class="tech-tag">C++</span>
-                            <span class="tech-tag">STL</span>
-                            <span class="tech-tag">OOP</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="#" class="project-link">
-                                <i class="fas fa-external-link-alt"></i>
-                                Live Demo
-                            </a>
-                            <a href="#" class="project-link">
-                                <i class="fab fa-github"></i>
-                                GitHub
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-image">
-                        <i class="fab fa-chrome"></i>
-                    </div>
-                    <div class="project-content">
-                        <h3 class="project-title">YouTube Auto Play/Pause Chrome Extension</h3>
-                        <p class="project-description">
-                            Created an extension to control video playback based on user activity and tab visibility
-                            using Chrome APIs.
-                        </p>
-                        <div class="project-tech">
-                            <span class="tech-tag">JavaScript</span>
-                            <span class="tech-tag">Chrome Extensions API</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="#" class="project-link">
-                                <i class="fas fa-external-link-alt"></i>
-                                Live Demo
-                            </a>
-                            <a href="#" class="project-link">
-                                <i class="fab fa-github"></i>
-                                GitHub
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-image">
-                        <i class="fas fa-bell"></i>
-                    </div>
-                    <div class="project-content">
-                        <h3 class="project-title">Fire Alarm System</h3>
-                        <p class="project-description">
-                            Built a sensor-based fire alarm system with an Arduino microcontroller and validated it
-                            using Tinkercad and C language.
-                        </p>
-                        <div class="project-tech">
-                            <span class="tech-tag">Arduino</span>
-                            <span class="tech-tag">C</span>
-                            <span class="tech-tag">Tinkercad</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="#" class="project-link">
-                                <i class="fas fa-external-link-alt"></i>
-                                Live Demo
-                            </a>
-                            <a href="#" class="project-link">
-                                <i class="fab fa-github"></i>
-                                GitHub
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+      </article>
+      <article class="card" data-tags="dev" id="tutor">
+        <a class="open" href="#tutor-notes" aria-haspopup="dialog">
+          <div class="art tutor"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
+          <div class="meta">Software · Applied AI</div>
+          <h3>LeetCode AI Tutor<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
+          <p>A Chrome extension that gives a programmer one hint at a time and leaves the next step to them.</p>
+        </a>
+        <div class="notes" id="tutor-notes">
+          <div class="meta">JavaScript · Flask · Gemini API</div>
+          <h4>Approach</h4><p>I wanted a way to ask for a nudge without leaving the coding problem or seeing a finished solution. A browser extension reads the problem context and connects to a local Flask service.</p>
+          <h4>What I found</h4><p>The tutor starts with a hint and offers progressively more detail. A timer offers help when a user has been stuck for a while. The user can explicitly ask for pseudocode or a complete explanation.</p>
+          <h4>Context</h4><p>Problem text, code and chat messages go through the local backend to Gemini. The API key stays in the backend.</p>
+          <a class="solid" href="https://github.com/Saurabh-110/LeetCode-AI-Tutor">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
         </div>
-    </section>
-
-    <!-- Experience Section -->
-    <section id="experience" class="experience">
-        <div class="container">
-            <h2 class="section-title fade-in">Experience</h2>
-            <div class="timeline">
-
-                <div class="timeline-item slide-in-left">
-                    <div class="timeline-content">
-                        <div class="timeline-date">2024 - 2025</div>
-                        <h3 class="timeline-title">Frontend Developer</h3>
-                        <div class="timeline-company">Digital Agency Inc</div>
-                        <p class="timeline-description">Created responsive, pixel-perfect websites and web applications.
-                            Specialized in modern JavaScript frameworks and collaborated closely with design teams to
-                            deliver exceptional user experiences.</p>
-                    </div>
-                </div>
-
-                <div class="timeline-item slide-in-right">
-                    <div class="timeline-content">
-                        <div class="timeline-date">Sep'22 - Apr'23</div>
-                        <h3 class="timeline-title">Core Team Member</h3>
-                        <div class="timeline-company">Technology Mining Engineering Society, IIT Kharagpur</div>
-                        <p class="timeline-description">
-                            Organized India’s largest mining technical fest, hosted competitions, <br>and led a team of
-                            20 associates for seamless event execution.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="timeline-item slide-in-right">
-                    <div class="timeline-content">
-                        <div class="timeline-date">Dec'21 - Apr'23</div>
-                        <h3 class="timeline-title">Volunteer</h3>
-                        <div class="timeline-company">NSS, IIT Kharagpur</div>
-                        <p class="timeline-description">
-                            Conducted AIDS prevention awareness campaigns and managed data for all volunteers during
-                            annual camps.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
+      </article>
+      <article class="card" data-tags="dev" id="path">
+        <a class="open" href="#path-notes" aria-haspopup="dialog">
+          <div class="art path"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
+          <div class="meta">Software · Algorithms</div>
+          <h3>Pathfinding visualizer<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
+          <p>Watch A*, Dijkstra, breadth-first search and depth-first search explore the same maze.</p>
+        </a>
+        <div class="notes" id="path-notes">
+          <div class="meta">React · TypeScript · Graph algorithms</div>
+          <h4>Approach</h4><p>A list of time complexities hides how a search behaves on a real grid. I built a visual comparison where each algorithm works on the same layout.</p>
+          <h4>What I found</h4><p>Following the visited cells makes the distinction between exploring the grid and finding a route visible. The final path shows what each search returned.</p>
+          <h4>Context</h4><p>A short route and a small search area are different outcomes. The maze and choice of algorithm change both.</p>
+          <a class="solid" href="https://github.com/Saurabh-110/Pathfinding-Algorithm-Visualization-Tool">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
         </div>
+      </article>
+      <article class="card" data-tags="ml data" id="ore">
+        <a class="open" href="#ore-notes" aria-haspopup="dialog">
+          <div class="art ore"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
+          <div class="meta">Industrial analytics</div>
+          <h3>Iron ore quality prediction<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
+          <p>Can flotation plant readings estimate silica content while the lab result is still pending?</p>
+        </a>
+        <div class="notes" id="ore-notes">
+          <div class="meta">Python · Random Forest · XGBoost</div>
+          <h4>Approach</h4><p>Silica is an impurity in iron ore concentrate. I used process measurements to estimate its concentration between laboratory measurements.</p>
+          <h4>What I found</h4><p>I compared linear regression, Random Forest and XGBoost to examine how a nonlinear model handles interacting process variables.</p>
+          <h4>Context</h4><p>An estimate can highlight changes for review. Testing on later production runs would help establish how it handles shifts in plant conditions.</p>
+          <a class="solid" href="https://github.com/Saurabh-110/Quality-Prediction-of-Iron-Ore-Concentrate-using-Machine-Learning">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
         </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="contact">
-        <div class="container">
-            <h2 class="section-title fade-in">Get In Touch</h2>
-            <div class="contact-content">
-                <div class="contact-info slide-in-left">
-                    <h3>Let's Work Together</h3>
-                    <p>I'm always interested in new opportunities and exciting projects. Whether you have a question or
-                        just want to say hi, I'll try my best to get back to you!</p>
-
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fas fa-envelope"></i>
-                        </div>
-                        <div>
-                            <strong>Email</strong><br>
-                            sraj31962@gmail.com
-                        </div>
-                    </div>
-
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fas fa-phone"></i>
-                        </div>
-                        <div>
-                            <strong>Phone</strong><br>
-                            +91 7979761704
-                        </div>
-                    </div>
-
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fas fa-map-marker-alt"></i>
-                        </div>
-                        <div>
-                            <strong>Location</strong><br>
-                            Nawada, Bihar, India
-                        </div>
-                    </div>
-
-                    <div class="social-links">
-                        <a href="https://www.linkedin.com/in/saurabh-kumar-7692b1223/" target="_blank"
-                            class="social-link">
-                            <i class="fab fa-linkedin-in"></i>
-                        </a>
-                        <a href="https://github.com/Saurabh-110" target="_blank" class="social-link">
-                            <i class="fab fa-github"></i>
-                        </a>
-                        <a href="https://x.com/S_raj_2_9" target="_blank" class="social-link">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="https://www.instagram.com/s.raj_1_9/" target="_blank" class="social-link">
-                            <i class="fab fa-instagram"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <form class="contact-form slide-in-right" id="contactForm">
-                    <div class="form-message" id="formMessage"></div>
-
-                    <div class="form-group">
-                        <label for="name">Name *</label>
-                        <input type="text" id="name" name="name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="email">Email *</label>
-                        <input type="email" id="email" name="email" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="subject">Subject</label>
-                        <input type="text" id="subject" name="subject">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="message">Message *</label>
-                        <textarea id="message" name="message" required
-                            placeholder="Tell me about your project..."></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-paper-plane"></i>
-                        Send Message
-                    </button>
-                </form>
-            </div>
+      </article>
+      <article class="card" data-tags="ml" id="rock">
+        <a class="open" href="#rock-notes" aria-haspopup="dialog">
+          <div class="art rock"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
+          <div class="meta">Computer vision</div>
+          <h3>Rock identification<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
+          <p>A web app that takes a rock photograph and returns a predicted class using a convolutional neural network.</p>
+        </a>
+        <div class="notes" id="rock-notes">
+          <div class="meta">Python · TensorFlow · Keras · Flask</div>
+          <h4>Approach</h4><p>I explored whether a model could distinguish rock types from patterns in an image. I trained a convolutional network and connected it to a Flask web interface.</p>
+          <h4>What I found</h4><p>The interface lets a user submit a photograph and see the model’s prediction without running a notebook.</p>
+          <h4>Context</h4><p>Lighting, background and image scale can affect the result. A useful next test would compare photographs of the same sample across conditions.</p>
+          <a class="solid" href="https://github.com/Saurabh-110/Rock-Identification-using-deep-CNN">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
         </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2025 Saurabh Kumar. All rights reserved. Built with ❤️ and lots of ☕</p>
-        </div>
-    </footer>
-
-    <!-- Back to Top Button -->
-    <button class="back-to-top" id="backToTop">
-        <i class="fas fa-arrow-up"></i>
-    </button>
-
-    <script src="index.js"></script>
+      </article>
+    </div>
+  </section>
+  <section class="wrap section split" id="experience">
+    <div><h2>Experience</h2><p class="muted">Product development, applied AI and web engineering.</p></div>
+    <div class="rows">
+      <article><div class="row"><h3>Camphy Private Limited</h3><small>Aug – Nov 2026</small></div>
+        <b>Associate, Technology Development</b><p>I worked on location search with PostGIS and MapLibre, ranked recommendations in Python and tested real-time SOS alerts.</p></article>
+      <article><div class="row"><h3>IITianCraft</h3><small>Internship</small></div>
+        <b>Software Development Intern, Applied AI</b><p>I built a support assistant that retrieves relevant passages before generating a reply. I tested retrieval quality and streamed responses to a React interface.</p></article>
+      <article><div class="row"><h3>EnerzyFlow</h3><small>May – Jun 2025</small></div>
+        <b>Full Stack Web Development Intern</b><p>I built responsive product pages and connected customer inquiry forms to a Node.js and MongoDB backend so the team could track requests.</p></article>
+    </div>
+  </section>
+  <section class="wrap section split" id="about">
+    <div><h2>About me</h2><img class="portrait" loading="lazy" src="assets/profilePic.png" width="150" height="178" alt="Portrait of Saurabh Kumar"></div>
+    <div class="story">
+      <h3>From mining engineering to data and software.</h3>
+      <p>I studied Mining Engineering at IIT Kharagpur, earning my B.Tech. and M.Tech. in 2026. My thesis gave me a question I still ask in every project. How do I know a result is useful outside the dataset that produced it?</p>
+      <p>That question led me to compare sellers serving the same destinations, look at where prediction errors grow and build tools that let people explore the results themselves.</p>
+      <p>Outside coursework, I helped organize technical events with the Mining Engineering Society and coordinated scholarship exams for Dakshana Foundation.</p>
+      <dl>
+        <dt>Data</dt><dd>SQL, PostgreSQL, Python, pandas, Excel, Streamlit</dd>
+        <dt>Modeling</dt><dd>scikit-learn, XGBoost, SHAP, TensorFlow</dd>
+        <dt>Engineering</dt><dd>TypeScript, React, Flask, FastAPI, Node.js, Git</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>Contact</div>
+    <h2>Let’s talk<em>.</em></h2>
+    <p>Have a role or a project in mind? Reach me on LinkedIn.</p>
+    <div class="actions">
+      <a class="solid" href="https://www.linkedin.com/in/saurabh-kumar-7692b1223/">LinkedIn <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+      <a class="textlink" href="https://github.com/Saurabh-110">GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+      <a class="textlink" href="resume.html">Résumé <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+    </div>
+    <div class="base"><span>© 2026 Saurabh Kumar</span><a href="#home">Back to top ↑</a></div>
+  </div>
+</footer>
+<dialog id="detail" aria-labelledby="project-name">
+  <form method="dialog"><button aria-label="Close project" autofocus>×</button></form>
+  <div id="content"></div>
+</dialog>
 </body>
+</html>

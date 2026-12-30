@@ -1,65 +1,32 @@
-# 🌟 Saurabh Kumar - Developer Portfolio
+# Saurabh Kumar · Portfolio
 
-This is my personal portfolio website showcasing my projects, experience, and skills as a software developer and mining engineering professional. Built with modern web technologies, it serves as a digital portfolio to present my work and connect with collaborators, recruiters, and fellow developers.
+[Portfolio](https://saurabh-110.github.io/saurabh-kumar-portfolio/) · [Printable résumé](https://saurabh-110.github.io/saurabh-kumar-portfolio/resume.html) · [LinkedIn](https://www.linkedin.com/in/saurabh-kumar-7692b1223/)
 
----
+Six case studies across analytics, machine learning and software development, alongside my experience and education at IIT Kharagpur.
 
-## 🚀 Live Demo
+- **Analytics** — how adjusting for destination and month changed the seller investigation order in Olist.
+- **Machine learning** — how I evaluated models for simulated ground vibration, iron ore quality and rock identification.
+- **Software** — how I built a hint-based coding assistant and compared pathfinding algorithms on the same grid.
 
-👉 [Visit Portfolio](https://your-live-portfolio-link.com)  
+## Run locally
 
----
+Serve the repository root with Python 3.
 
-## 📌 Features
+```sh
+python -m http.server 8000
+```
 
-✅ **Dynamic Landing Page**  
-✅ **Dark/Light Theme Toggle**  
-✅ **Responsive Design**  
-✅ **Typing Animation for Role**  
-✅ **Smooth Scroll Navigation**  
-✅ **Animated Skills Section**  
-✅ **Interactive Project Cards**  
-✅ **Contact Form**  
-✅ **Downloadable Resume**  
-✅ **Social Media Links**
+Open [localhost:8000](http://localhost:8000). The site uses HTML, CSS and JavaScript without a build step, external font requests or an API key.
 
----
+## Project files
 
-## 🛠️ Tech Stack
+| File | Purpose |
+| --- | --- |
+| [index.html](index.html) | Project details, experience, skills and contact links |
+| [style.css](style.css) | Responsive layout, colors, typography and focus states |
+| [index.js](index.js) | Project filters, dialogs, terrain generator and project illustrations |
+| [resume.html](resume.html) | One-page public résumé with a print stylesheet |
 
-- **HTML5**  
-- **CSS3 (Flexbox, Grid, Animations)**  
-- **JavaScript (ES6+)**  
-- **Font Awesome Icons**  
-- **Google Fonts**  
+The Olist graphic shows selected seller ranks from the matched-order analysis. The terrain and other project graphics are illustrations. The BlastIQ evaluation uses synthetic data.
 
----
-
-## 💡 Projects Highlighted
-
-- **Library Management System** (C++)  
-  A robust system built using OOP principles, featuring dynamic inventory management and custom ID validation.
-
-- **YouTube Auto Play/Pause Chrome Extension**  
-  Automates video control based on tab visibility using the Chrome Extensions API.
-
-- **Fire Alarm System**  
-  A sensor-based alert system built with Arduino and C for detecting fire hazards.
-
----
-
-## 🎨 Screenshots
-
-> ![Hero Section](screenshots/hero-screenshot.png)  
-> ![About Section](screenshots/about-screenshot.png)  
-> ![Projects Section](screenshots/projects-screenshot.png)  
-> ![Contact Section](screenshots/contact-screenshot.png)
-
----
-
-## 📂 Folder Structure
-> assets
-> screenshots
-> files --- |index.html
-            |style.css
-            |index.js
+To check a change, open the project filters, navigate each dialog by keyboard, try the mobile layout and print the résumé to A4. Publish through GitHub Pages from the repository root.
