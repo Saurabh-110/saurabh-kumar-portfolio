@@ -34,7 +34,8 @@ GitHub Pages serves the root of the main branch. No API key, database or build s
 - [index.html](index.html) provides the scroll chapters, navigation and six project templates.
 - [style.css](style.css) controls desktop and mobile layouts, night mode and reading areas.
 - [road.js](road.js) samples a closed Catmull–Rom spline by distance. The road, vehicle, GPS and mini-map all use these coordinates.
-- [world.js](world.js) builds the terrain, architecture, vegetation, driver, jeep and interior scenes using Three.js. Shared meshes, cached shadows and adaptive rendering resolution limit GPU work.
+- [landscape.js](landscape.js) shapes the mine, river banks and cliff faces. Continuous water surfaces, animated foam and spray connect the bridge to the lower pool.
+- [world.js](world.js) builds the architecture, driver, jeep and interior scenes using Three.js. Shared meshes, cached shadows and adaptive rendering resolution limit GPU work.
 - [index.js](index.js) coordinates scroll position, camera transitions, destination changes, keyboard controls and project dialogs.
 - [resume.html](resume.html) provides a standalone, printable résumé.
 

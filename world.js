@@ -1,4 +1,5 @@
 // A small open-pit complex at shift change. Units in the outdoor scene are metres.
+import {grade,buildLand,animateLand} from './landscape.js';
 import * as T from './vendor/three.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z), tau=2*Math.PI, pi=Math.PI;
 let seed=1711;
@@ -293,7 +294,7 @@ function interior(n){
 }
 
 import {road,stops,wrap,clamp,smooth} from './road.js';
-const sea=0x08bbce,leaf=0x469543,grass=0x89b747,concrete=0xffeacc,roof=0xce502c,glass=0x126380,ink=0x10283e;
+const leaf=0x469543,concrete=0xffeacc,roof=0xce502c,glass=0x126380,ink=0x10283e;
 const island=new T.Scene();
 const sky=new T.HemisphereLight(0xfff9ec,0xc2d2e9,1.52);
 const sun=new T.DirectionalLight(0xffefcb,2.84);
@@ -303,63 +304,17 @@ sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.027;sun.shadow
 island.add(sun,sky);
 const nightLights=new T.Group();island.add(nightLights);
 const lot=batch(island),{box,bar,part,tube}=lot;
-const stone=[0x91725b,0xac8060,0x846959,0x876b54,0xc49b71,0x6c584b];
-function blob(x,y,z,w,h,d,col){
- part('rock',col,x,y,z,w,h,d,[rand()*.6,rand()*6,.2*rand()]);
-}
-function terrain(){
- const b=surface(island),N=88;
- const ring=Array.from({length:N},(_,i)=>{
-   const a=i*tau/N, r=1+.036*Math.sin(5*a)+.019*Math.cos(13*a)+.04*rand();
-   return [31*r*Math.sin(a),22*r*Math.cos(a)];
- });
- let prev;
- for(const [h,s] of [[.01,1],[-.72,1.012],[-2.8,.974],[-5,.86],[-7.6,.69],[-10.3,.48],[-13.6,.25],[-16,0]]){
-  const row=ring.map(([x,z])=>{
-   const r=s*(h<-1?.95+.10*rand():1);
-   return [x*r,h+(h<-1?(rand()-.5)*3:0),z*r];
-  });
-  for(let i=0;i<N;i++){
-   const j=(i+1)%N;
-   if(!prev)b.tri([0,.01,0],row[i],row[j],pick([grass,0x8abb4b,0x8cbb49]));
-   else{
-    const c=h> -1?0x609036:pick(stone);
-    b.tri(prev[i],row[i],row[j],c);b.tri(prev[i],row[j],prev[j],h> -1?c:pick(stone));
-    const [x,y,z]=row[i];
-    if(h<-1&&h>-13 && rand()<.7)blob(x,y,z,2+rand()*4,2+rand()*5,3+rand()*3,pick(stone));
-    if(h> -1)blob(x,y+.3,z,2.3,1.16,2,pick([grass,0x559142,0x739d35]));
-   }
-  }
-  prev=row;
- }
- b.finish();
- for(let i=0;i<64;i++){
-   const x=rand()*40-20,z=-Math.sqrt(1-(x/31)**2)*(18+rand()*3),h=2+rand()*4.5;
-   blob(x,h*.15,z,6,h,5,pick([grass,leaf,0x6aa048]));
- }
- // Open pit on a raised sandstone formation with concentric cut benches.
- const cx=-14,cz=5.38, layers=surface(island);
- for(let i=0;i<38;i++){
-  const p=(a,r,h)=>[cx+Math.sin(a)*r*1.54,h,cz+Math.cos(a)*r];
-  const a=i*tau/38,f=(i+1)*tau/38;
-  let v=p(a,5.45,.05),w=p(f,5.45,.05);
-  for(let j=0;j<6;j++){
-   const h=2.37-j*.38,r=5.15-.694*j,u=p(a,r,h),q=p(f,r,h);
-   layers.quad(v,w,q,u,pick([0xc17536,0xae5c2a,0xde8c42,0xad6037]));
-   v=p(a,r-.55,h);w=p(f,r-.55,h);
-   layers.quad(u,q,w,v,0xf1b764);
-  }
-  layers.tri(v,w,[cx,.45,cz],0xea9c56);
- }
- layers.finish();
-}
 // Road markings, kerbs, bridge rails and lamps.
 const pts=Array.from({length:250},(_,i)=>road(i/250));
 function highway(){
  const s=surface(island),N=480;
- const p=(i,d,h)=>{const {x,z}=road(i/N,d);return [x,h,z]};
+ const p=(i,d,h)=>{const {x,z}=road(i/N,d);return [x,h+grade(x,z),z]};
  for(let i=0;i<N;i++){
   function stripe(l,r,h,c){s.quad(p(i,l,h),p(i+1,l,h),p(i+1,r,h),p(i,r,h),c)}
+  for(const k of [-1,1]){
+   const h=k*2.115;
+   s.quad(p(i,h,-.35),p(i+1,h,-.35),p(i+1,h,.085),p(i,h,.085),0x977c62);
+  }
   stripe(-1.86,1.86,.116,0x414956);
   stripe(-2.12,2.12,.085,0xe7dabc);
   if(i%6<3)stripe(-.043,.043,.132,0xfff3c4);
@@ -374,45 +329,24 @@ function highway(){
   }
   if(i%15===0&&i!==0&&i!==75){
    const [x,,z]=p(i,i%30?-2.25:2.25,0);
-   tube(ink,x,1.25,z,.083,2.5);tube(ink,x,.28,z,.17,.56);
-   tube(0xffe59c,x,2.56,z,.32,.38,null,true);tube(ink,x,2.8,z,.43,.11);
-   sparkle(nightLights,x,2.56,z,3.3,0xffd580);
+   tube(ink,x,grade(x,z)+1.25,z,.083,2.5);tube(ink,x,grade(x,z)+.28,z,.17,.56);
+   tube(0xffe59c,x,grade(x,z)+2.56,z,.32,.38,null,true);tube(ink,x,grade(x,z)+2.8,z,.43,.11);
+   sparkle(nightLights,x,grade(x,z)+2.56,z,3.3,0xffd580);
   }
  }
  s.finish();
- for(let i=0;i<22;i++){
-   const a=pi*i/22,u=pi*(i+1)/22;
-   bar(0xdcb893,[4*Math.cos(a),-2.8+2.45*Math.sin(a),16.65],[4*Math.cos(u),-2.8+2.45*Math.sin(u),16.65],.43);
- }
-}
-const falls=[];
-function river(){
- const water=surface(island);
- function pos(i,d){return [Math.sin(i*.52)*.84+d*(2.54+.38*Math.sin(i)),.047,i+2];}
- for(let i=0;i<21;i++){
-  water.quad(pos(i,-1),pos(i,1),pos(i+1,1),pos(i+1,-1),sea);
-  for(let k of [-1,1]){
-   let [x,y,z]=pos(i,k);
-   if(z<11||z>17)blob(x,.26,z,1.65,1.1,1.69,pick(stone));
+ // Piers support the three stone spans over the stream.
+ for(const x of [-4.26,-1.42,1.42,4.26]){
+  const z=15+.15*x-.014*x*x;
+  box(0x92735c,x,-1.46,z,.32,3.05,4.19);
+  for(const k of [-1,1]){
+   box(0xe4c8a1,x,-1.83,z+k*2.06,.49,1.25,.41);
+   box(0xe6c6a8,x,-1.26,z+k*2.08,.55,.15,.53);
   }
-  if(i>10&&i<15)continue;
-  for(let j=0;j<3;j++)box(0x77e1e6,rand()*3-1.5,.064,i+2+rand(),rand()*.73,.013,.06);
  }
- water.finish();
- for(let j=0;j<24;j++){
-   const x=-3+j*.213,d=rand(),col=pick([sea,0x47dfef,0xabe9ff,0x189bc5]);
-   box(col,x,.069,22.84,.24,.04,2.75+d*.65);
-   const z=24+d*.32;
-   box(col,x,-3.12,z,.23,6.52,.31);
-   blob(x,-6,z,.82,1.78,1.5,0xb2f8ff);
-   blob(x,-6.9,z-.85,1.94,1.75,3.54,pick(stone));
-   if(j%2===0)blob(x,-7.08,z+.4,1.34,1.5,1.3,leaf);
- }
- const spray=batch(island);
- for(let i=0;i<90;i++)spray.part('rock',0xe0ffff,-3+rand()*5.2,-rand()*5.6,24.44+rand()*.25,.09,rand()*.88+.1,.09);
- spray.finish();falls.push(spray.group);
 }
 function campus(){
+ const b=batch(island,0,grade(0,-16),0),{box,part,tube}=b;
  const wall=0xffdea2;
  box(concrete,0,.28,-16,18,.54,6.4);
  box(wall,0,2.62,-16,17,4.7,5.7);
@@ -435,7 +369,7 @@ function campus(){
  for(let i=-2.5;i<=2.5;i++)box(concrete,i,2.61,-11.76,.32,4.65,.42);
  box(wall,0,5.23,-12.41,6.47,1.21,2.64);
  box(concrete,0,5.91,-12.41,6.75,.21,2.94);
- label(island,'IIT KHARAGPUR',0,5.31,-11.077,5.65,.7,'#382519');
+ label(b.group,'IIT KHARAGPUR',0,5.31,-11.077,5.65,.7,'#382519');
  for(let i=0;i<4;i++)box(concrete,0,.065+i*.119,-10.62-i*.29,5.9,.15,.32);
  box(wall,0,7.6,-15.3,3.5,6.7,3.6);
  for(let j=-1;j<=1;j++){
@@ -447,10 +381,12 @@ function campus(){
  part('cap',roof,0,13.78,-15.3,6,1.3,6,[0,pi/4,0]);
  tube(steel,0,15,-15.3,.07,2.5);
  for(const [i,col] of [0xff8023,0xffffff,0x139258].entries())box(col,.76,16.11-i*.25,-15.3,1.49,.245,.08);
+ b.finish();
 }
 shapes.cap=new T.CylinderGeometry(.005,.5,1,4);
 function building(id,w,h,d,angle,color,word){
- const [x,z]=stops[id],b=batch(island,x,0,z,angle),{group,box,tube}=b;
+ const [x,z]=stops[id],b=batch(island,x,grade(x,z),z,angle),{group,box,tube}=b;
+ box(0xa68b6e,0,-.62,0,w+.81,1.25,d+1.28);
  box(0xd6d4bc,0,.13,0,w+1,.26,d+1.4);
  box(ink,0,h/2,0,w,h,d);
  for(let i=0;i<Math.ceil(w);i++){
@@ -514,38 +450,12 @@ function factory(){
    for(const k of [-1,1])box(ink,x+k*2,1.04,z-2.18,.12,2,.13);
  }
 }
-const vegetation=batch(island);
-function tree(x,z,h,c){
- const {part,bar}=vegetation;
- bar(0x694126,[x,0,z],[x,h*.8,z],h*.105);
- for(let j=0;j<4;j++){
-   const a=j*2,r=j===3?0:.17*h;
-   part('rock',j===3?new T.Color(c).multiplyScalar(1.19):c,x+r*Math.cos(a),h*(j===3?.9:.62),z+r*Math.sin(a),.63*h,.68*h,.62*h,[rand(),rand(),rand()]);
- }
-}
-function grove(){
- for(let i=0;i<1250;i++){
-   const x=rand()*61-30.5,z=rand()*42-21,h=rand();
-   if((x/30.5)**2+(z/21.8)**2>1 || (Math.abs(x)<3.6&&z>1) || ((x+14)/8.8)**2+((z-5.38)/5.66)**2<1)continue;
-   if(Object.entries(stops).some(([k,[u,v]])=>k!=='view'&&Math.abs(x-u)<(k==='campus'?10.08:4.3)&&Math.abs(z-v)<(k==='campus'?5.6:3.65)))continue;
-   if(pts.some(p=>(p.x-x)**2+(p.z-z)**2< (h>.54?10:6.7)))continue;
-   if(h>.54){
-     tree(x,z,(1.46+rand()*2.91)*(z>9?.74:1),pick([0x4a953d,0x287e48,0x9abb22,0x699c20,0x30935b,0x3a8645,0x156651,0xf4723a]));
-   }else blob(x,.3,z,1.61,1+rand(),1.55,pick([0x2e7545,0x68a733,0x9ab431,0x92b923,0x37764b,0xf75c38]));
- }
- for(let j=0;j<10;j++)for(let k of [-1,1]){
-   const x=k*(3.63+j*.53);
-   blob(x,.55,-10.89,.93,1.06,1,leaf);
-   if(j%3===1)tree(x,-11.09,2.7,j>4?0x428944:0xf36840);
- }
- vegetation.finish();
-}
 const birds=[];
 // Small landmarks visible through the windshield.
 const signals=[];
 function roadside(){
  for(const t of [.073,.273,.434,.621,.79,.973]){
-  const p=road(t,-2.39),b=batch(island,p.x,0,p.z,p.yaw);
+  const p=road(t,-2.39),b=batch(island,p.x,grade(p.x,p.z),p.z,p.yaw);
   b.tube(ink,0,1,0,.085,2);
   b.box(black,0,2.19,0,.41,1.04,.25);
   const bulbs=[0xec4137,0xffbb13,0x20ef8b].map((col,j)=>{
@@ -556,14 +466,14 @@ function roadside(){
   signals.push({t,bulbs});b.finish();
  }
  for(const [t,top,sub] of [[.011,'MINING DISTRICT','Geology  /  BlastIQ'],[.193,'BLASTIQ','1,200 simulated blasts'],[.405,'CROSSING','Data lab ahead'],[.54,'OLIST','91,862 matched orders'],[.655,'ALGORITHM LAB','4 search algorithms'],[.747,'SOFTWARE','AI coding tutor']]){
-   const p=road(t,-2.58),b=batch(island,p.x,0,p.z,p.yaw+.39);
+   const p=road(t,-2.58),b=batch(island,p.x,grade(p.x,p.z),p.z,p.yaw+.39);
    b.tube(steel,0,.95,0,.079,1.93);b.box(0x063d43,0,2,0,2.22,.97,.11);
    b.box(0xffc03d,0,2.48,0,2.21,.047,.12);
    label(b.group,top,0,2.18,.06,1.94,.31,'#fdd468');
    label(b.group,sub,0,1.84,.06,2.01,.29,'#f6ffff');
    b.finish();
  }
- const depot=batch(island,3.85,0,-4.24,pi+.12);
+ const depot=batch(island,3.85,grade(3.85,-4.24),-4.24,pi+.12);
  for(const k of [-1,1])depot.box(concrete,k*1.77,1.22,0,.19,2.42,3.23);
  depot.box(ink,0,1.2,-1.52,3.57,2.4,.19);
  depot.box(steel,0,2.54,0,3.97,.28,3.62);
@@ -581,14 +491,14 @@ function traffic(t){
 }
 
 function assemble(){
- terrain();highway();river();campus();factory();
+ buildLand(island);highway();campus();factory();
  building('rock',6.4,3.78,3.74,-.11,0xf3cb8a,'GEOLOGY');
  building('olist',7.45,6.4,5.7,-.25,0xfff0ca,'DATA LAB');
  building('path',5.74,4.6,4.54,.59,0xb0e1e0,'ALGORITHM LAB');
  building('tutor',6,6.58,4.09,.24,0xfff0db,'SOFTWARE');
  building('office',5,5.25,4.74,-.17,0xfee8c9,'OFFICE');
- grove();roadside();lot.finish();
- const trucks=[truck(island,-13,1.67,8.68,.13,.39),truck(island,-15,.48,5,.33,.33)];
+ roadside();lot.finish();
+ const trucks=[truck(island,-12.91,-1.66,2.69,.13,.345),truck(island,-15,-3.598,5,.33,.33)];
  for(let i=0;i<5;i++){
    const b=batch(island);
    for(let k of [-1,1])b.bar(ink,[0,0,0],[k*.52,.23,.25],.062);
@@ -769,7 +679,11 @@ function makeJeep(){
   const p=road(t),d=road(t+.028).yaw-p.yaw;
   const turn=Math.atan2(Math.sin(d),Math.cos(d));
   doors.forEach((door,i)=>{door.rotation.y=stops[id][4]===i*2-1?(i*2-1)*Math.sin(clamp(walk)*pi)*1.03:0});
-  rig.position.set(p.x,.134,p.z);rig.rotation.y=p.yaw;rig.scale.setScalar(scale);
+  rig.position.set(p.x,grade(p.x,p.z)+.134,p.z);
+  const front=road(t+.0063),back=road(t-.0063);
+  rig.rotation.order='YXZ';rig.rotation.y=p.yaw;
+  rig.rotation.x=Math.atan2(grade(front.x,front.z)-grade(back.x,back.z),1.57);
+  rig.scale.setScalar(scale);
   body.position.y=bounce;
   for(const w of wheels)w.rotation.x=-t*310;
   wheel.group.rotation.set(-.17,0,-turn*.76);pass.rotation.z=turn*.35+bounce*3;
@@ -779,7 +693,7 @@ function makeJeep(){
  return {rig,body,park};
 }
 const mix=(a,b,t)=>a*(1-t)+b*t;
-export const hotspots=[[-2,9,-15],[-15,2.45,5],[6,6.5,7],[17,6,-4]];
+export const hotspots=[[6.15,10.2,-15],[-15,1.3,5],[6,6.5,7],[17,7.72,-4]];
 export function createWorld(canvas,onFail){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
@@ -806,9 +720,11 @@ export function createWorld(canvas,onFail){
   const landscapeView=split*(1-seat);
   const [x,y,z,r,az,tilt]=view;
   const aspect=w/h,pane=portrait?.455:1,rel=(portrait?aspect:aspect*(1-.362*split))/pane;
-  const radius=r*Math.max(1,1.43/rel);
+  // Give the cascade enough room below the island in the opening composition.
+  const framing=portrait?1.43:1.28;
+  const radius=r*Math.max(1,framing/rel);
   const aim=V(x,y,z),pos=V(Math.sin(az)*Math.cos(tilt),Math.sin(tilt),Math.cos(az)*Math.cos(tilt)).multiplyScalar(radius).add(aim);
-  const a=stops[id],dest=V(a[0],id==='campus'?4.1:2.95,a[1]);
+  const a=stops[id],dest=V(a[0],grade(a[0],a[1])+(id==='campus'?4.1:2.95),a[1]);
   traffic(t);
   const bob=seat*Math.sin(time*14)*.012;
   car.park(t,id,walk,time*9,Math.max(0,1-3*s.riding),bob,1+Math.min(.24,Math.max(0,(r-42)*.006))*(1-seat),arrive);
@@ -820,7 +736,7 @@ export function createWorld(canvas,onFail){
    const side=V(spot.x,0,spot.z).sub(V(a[0],0,a[1])).normalize();
    const distance={tutor:14.78,rock:11.8,path:12,blast:17.35,ore:11.9,olist:14.48}[id]||14;
    const approach=dest.clone().addScaledVector(side,distance+1.9*(1-arrive));
-   approach.y=7+1.65*arrive;pos.copy(approach);aim.copy(dest);
+   approach.y=7+grade(a[0],a[1])+1.65*arrive;pos.copy(approach);aim.copy(dest);
   }
   if(seat>0){
    const turn=clamp(arrive*5);
@@ -854,9 +770,8 @@ export function createWorld(canvas,onFail){
    o.position.set(19*Math.sin(u)+j,10+Math.sin(u*3)+j*.45,9*Math.cos(u));
    o.rotation.set(0,u+pi*.5,.25*Math.sin(time*3+j));
   });
-  falls[0].position.y=-.43*((time*2)%1);
-  vegetation.group.rotation.z=.0016*Math.sin(time*1.6);
-  trucks[1].position.x=-15+Math.sin(time*.44)*1.32;
+  animateLand(time,night);
+  trucks[1].position.x=-14.38+Math.sin(time*.44)*.45;
   if(s.room){
    const n=id==='olist'?2:3;
    rooms[n]??=interior(n);

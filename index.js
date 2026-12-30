@@ -7,9 +7,9 @@ const compact=matchMedia('(max-width:820px),(max-aspect-ratio:10/11)');
 const names=['campus','campus','blast','view','olist','tutor','office','view'];
 const positions=[0,0,.031,.449,.505,.767,stops.office[3],1.50];
 const views=[
- [0,.35,0,93,0,.47],[0,5,-13,32,.14,.33],[-14,3,1,48,-.44,.49],
- [0,.85,15,28,-.28,.41],[8,2.9,7,34,-.42,.26],[16,3,-3,30,1.19,.44],
- [11,2,-14,26,1.39,.51],[0,1,1,97,-.38,.36]
+ [0,-1.6,1,103,0,.362],[0,9.08,-13,37,.14,.33],[-14,3,1,48,-.44,.49],
+ [0,-3.55,19,44,-.22,.372],[8,2.9,7,34,-.42,.26],[16,4.55,-3,30,1.19,.44],
+ [11,5.85,-14,26,.46,.43],[0,1,1,97,-.38,.36]
 ];
 const keys=['olist','blast','ore','tutor','path','rock'];
 const mix=(a,b,f)=>a+(b-a)*f;
@@ -19,7 +19,7 @@ let zoom=1,orbit=0,tilt=0,drag,pointerX=0,pointerY=0;
 let ready=false,render,dirty=true,frame=0,last=0,ratio=1,slow=0,lastPin=false;
 const spriteSheets=[],poster=new Image(),boarding=new Image();
 poster.src='assets/drive.webp';boarding.src='assets/board.webp';
-const markers=[[.47654,.25313],[.2942,.50781],[.58587,.45197],[.71732,.37296]];
+const markers=[[.56503,.24405],[.31628,.477],[.57637,.39946],[.69596,.32481]];
 const pinned=$('#markers'),mode=$('#theme');
 function loadSheet(i){
  const n=Math.floor((i%180+180)%180/20);
@@ -44,7 +44,7 @@ function pinPositions(loc){
 }
 function fallback(){
  const {t,seat,room,view,arrive}=model;
- const cameraScale=Math.min(1.32,93/view[3]);
+ const cameraScale=Math.min(1.32,103/view[3]);
  const scale=(cameraScale+seat*.6);
  still.style.transform='translate(-50%,-50%) scale('+scale+')';
  still.style.marginLeft=-(view[0]*.48)+'%';
@@ -129,7 +129,7 @@ function tick(now){
  frame=0;
  if(document.hidden||panel.open)return;
  const dt=now-last;
- if(!trip&&!dirty&&dt<58){wake();return;}
+ if(!trip&&!dirty&&dt<30){wake();return;}
  if(ready&&dt>110&&dt<1000){if(++slow>=5){ratio=Math.max(.58,ratio*.78);slow=0;}}
  last=now;dirty=false;
  model.time=reduce.matches?0:now*.001;
@@ -301,7 +301,7 @@ window.addEventListener('keydown',e=>{
 onScroll();scrolling();pinned.hidden=false;fallback();
 const initial=location.hash.slice(1);
 if(['work','experience','about'].includes(initial)||initial.endsWith('-notes'))navigate(initial);
-import('./world.js?v=archipelago1').then(({createWorld})=>{
+import('./world.js?v=relief1').then(({createWorld})=>{
  const draw=createWorld(canvas,disableWorld);
  render=draw;ready=true;dirty=true;
  renderFrame();if(ready){film.hidden=true;document.body.classList.add('live');wake()}

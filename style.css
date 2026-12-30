@@ -195,3 +195,10 @@ section:focus{outline:none}
  .pin:nth-child(3){margin-left:-21px;margin-top:14px}
  .pin:nth-child(4){margin-left:15px;margin-top:-10px}
 }
+
+/* Clouds frame the raised terrain without taking pointer events. */
+#sky canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.86}
+.night #sky canvas{opacity:.069}
+@media(min-width:821px) and (min-aspect-ratio:10/11){
+ #still{width:min(72vw,145vh)}
+}
