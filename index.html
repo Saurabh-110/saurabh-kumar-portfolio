@@ -9,8 +9,8 @@
   <meta property="og:title" content="Saurabh Kumar — Selected work">
   <meta property="og:description" content="From marketplace delivery delays to ground vibration. Projects in data, machine learning and software.">
   <link rel="icon" href="assets/mark.svg">
-  <link rel="stylesheet" href="style.css">
-  <script src="index.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=relief1">
+  <script src="index.js?v=relief1" defer></script>
 </head>
 <body id="home">
 <a class="skip" href="#work">Skip to work</a>
@@ -28,8 +28,18 @@
       <div class="actions"><a class="solid" href="#work">Explore work <span aria-hidden="true">↓</span></a><a class="textlink" href="resume.html">View résumé <span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></a></div>
     </div>
     <figure class="landscape">
-      <canvas id="terrain" width="1440" height="1080" role="img" aria-label="Illustration of a mountain range drawn as a series of elevation profiles beneath an orange sun"></canvas>
-      <figcaption><span>Fig. 01 &nbsp;/&nbsp; Generated terrain</span><button id="redraw" type="button"><span aria-hidden="true">↻</span> Redraw</button></figcaption>
+      <canvas id="terrain" width="1440" height="1080" role="slider" tabindex="0"
+        aria-label="Rotate 3D terrain" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"
+        aria-describedby="hint">Interactive terrain model</canvas>
+      <figcaption>
+        <span id="hint">Drag to rotate<span class="sr"> or use the arrow keys. Home resets the angle.</span></span>
+        <div class="controls">
+          <button id="turn-left" aria-label="Rotate left" title="Rotate left">←</button>
+          <button id="reset-view" aria-label="Reset view" title="Reset view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 22 7v10l-10 5-10-5V7ZM2 7l10 5 10-5M12 12v10"/></svg></button>
+          <button id="turn-right" aria-label="Rotate right" title="Rotate right">→</button>
+          <button id="redraw" type="button"><span aria-hidden="true">↻</span> Redraw</button>
+        </div>
+      </figcaption>
     </figure>
   </section>
   <section class="wrap section" id="work">
@@ -148,7 +158,7 @@
     </div>
   </section>
   <section class="wrap section split" id="about">
-    <div><h2>About me</h2><img class="portrait" loading="lazy" src="assets/profilePic.png" width="150" height="178" alt="Portrait of Saurabh Kumar"></div>
+    <div><h2>About me</h2><div class="photo"><img class="portrait" loading="lazy" src="assets/profilePic.png" width="150" height="178" alt="Portrait of Saurabh Kumar"></div></div>
     <div class="story">
       <h3>From mining engineering to data and software.</h3>
       <p>I studied Mining Engineering at IIT Kharagpur, earning my B.Tech. and M.Tech. in 2026. My thesis gave me a question I still ask in every project. How do I know a result is useful outside the dataset that produced it?</p>
@@ -163,6 +173,7 @@
   </section>
 </main>
 <footer id="contact">
+  <canvas id="echo" width="1140" height="570" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="eyebrow"><i></i>Contact</div>
     <h2>Let’s talk<em>.</em></h2>

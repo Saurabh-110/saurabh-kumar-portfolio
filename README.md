@@ -8,6 +8,12 @@ Six case studies across analytics, machine learning and software development, al
 - **Machine learning** — how I evaluated models for simulated ground vibration, iron ore quality and rock identification.
 - **Software** — how I built a hint-based coding assistant and compared pathfinding algorithms on the same grid.
 
+## Explore in 3D
+
+Drag the mountain horizontally or use the arrow buttons to rotate it. The cube returns to the starting angle. **Redraw** generates a new landscape. Keyboard users can focus the terrain, rotate with the arrow keys and reset with Home.
+
+The terrain renderer projects a procedural height field onto a canvas and draws exposed rock layers underneath. It redraws on interaction or resize. Card tilt and entrance animations respect the system’s reduced-motion setting.
+
 ## Run locally
 
 Serve the repository root with Python 3.

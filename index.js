@@ -51,47 +51,145 @@ function random(seed) {
   return () => ((seed = Math.imul(1664525,seed)+1013904223 >>> 0)/4294967296);
 }
 const orange="#e66835", ink="#103f39", paper="#f8f7ef";
-let seed=0;
-function terrain() {
-  const c = pen("#terrain");
-  const rnd = random(924+seed++);
-  c.clearRect(0,0,720,540);
-  for(let x=36;x<=684;x+=18) for(let y=37;y<512;y+=18) dot(c,x,y,.75,"#244f463b");
-  for(const x of [36,684]) for(const y of [37,505]) {
-    line(c,x-6,y,x+6,y,"#58726a");line(c,x,y-6,x,y+6,"#58726a");
-  }
-  const sunX=490+66*rnd();
-  dot(c,sunX,177,102,orange);
-  c.setLineDash([3,5]);
-  line(c,36,281,684,281,"#41675f88");
-  line(c,328,37,328,505,"#41675f88");
-  c.setLineDash([]);
-  const heights=[247,118,151,92].map(h=>h*(.9+.2*rnd()));
-  const phase=rnd()*6;
-  const bell=(z,w)=>Math.exp(-z*z/(w*w));
-  // Parallel sections of a synthetic elevation surface, painted back to front.
-  for(let j=0;j<=100;j++) {
-    const t=j/100;
-    const ridge=new Path2D();
-    for(let k=0;k<=380;k++) {
-      const a=k/380, x=48+600*a+45*t;
-      const u=a+.025*Math.sin(7*t+phase)+.024*Math.sin(15*a+3*t+phase);
-      const z=heights[0]*bell(u-.45+.18*t,.16)*bell(t-.30,.29)
-        + heights[1]*bell(u-.21,.13)*bell(t-.24,.24)
-        + heights[2]*bell(u-.79-.06*t,.20)*bell(t-.46,.27)
-        + heights[3]*bell(u-.51-.22*t,.18)*bell(t-.70,.19);
-      const ripples=9*Math.sin(23*a+7*t+phase)+5*Math.sin(53*a-12*t)+2*Math.sin(102*a+phase+11*t);
-      const y=282+208*t-54*a+22*Math.sin(a*4.9+t*5.5)-z*(1+ripples/100);
-      if(k===0)ridge.moveTo(x,y); else ridge.lineTo(x,y);
+// Render a height field as an orthographic block model. The renderer samples
+// front-parallel sections from back to front, hiding the far side of each ridge.
+const lowMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const mouse = matchMedia("(hover: hover) and (pointer: fine)");
+function makeTerrain() {
+  const canvas = $("#terrain"), c=pen("#terrain");
+  const N=168, side=N+1, field=new Float32Array(side*side);
+  const X=249, Z=192, mid=309, initial=0.49;
+  let seed=0, yaw=initial, drag=null, pending=false;
+  function generate() {
+    const rnd=random(924+seed++), p=rnd()*6.28;
+    const summit=.34+rnd()*.16, second=.68+rnd()*.11;
+    const bell=(x,w)=>Math.exp(-x*x/(w*w));
+    let peak=0;
+    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+      const x=i/N, z=j/N;
+      const u=x+.021*Math.sin(13*z+p)+.014*Math.sin(24*x+11*z+p);
+      const v=z+.018*Math.sin(13*x-11*z+p);
+      const main=bell(u-summit+.13*(v-.4),.18)*bell(v-.40,.24);
+      const east=bell(u-second,.15)*bell(v-.52,.19);
+      const west=bell(u-.185,.135)*bell(v-.61,.2);
+      const front=bell(u-.57,.23)*bell(v-.76,.14);
+      const rough=1+.081*Math.sin(x*35-z*7+p)+.046*Math.cos(66*u+8*v)
+                     +.018*Math.cos(142*x+18*z)+.012*Math.sin(235*x-12*z);
+      const edge=Math.min(1,10*x,10*z,10*(1-x),10*(1-z));
+      const value=(main+.61*east+.47*west+.33*front+.04)*rough*edge;
+      field[j*side+i]=value;
+      peak=Math.max(peak,value);
     }
-    c.fillStyle=paper;
-    const mask = new Path2D(ridge);
-    mask.lineTo(700,540);mask.lineTo(36,540);mask.closePath();c.fill(mask);
-    c.strokeStyle=ink;c.lineWidth=j%5===0?1.9:1.12;c.stroke(ridge);
+    for(let i=0;i<field.length;i++)field[i]*=226/peak;
   }
+  function sample(x,z) {
+    const u=Math.min(N-.0001,Math.max(0,(x/X+1)*N/2));
+    const v=Math.min(N-.0001,Math.max(0,(z/Z+1)*N/2));
+    const i=u|0,j=v|0,t=j*side+i,a=u-i,b=v-j;
+    return (field[t]*(1-a)+field[t+1]*a)*(1-b)
+         + (field[t+side]*(1-a)+field[t+side+1]*a)*b;
+  }
+  // Cache the registration marks and the sun rather than repainting the grid.
+  const sky=document.createElement("canvas");
+  sky.width=canvas.width; sky.height=canvas.height;
+  const bg=sky.getContext("2d");
+  bg.scale(2,2);
+  for(let x=36;x<=684;x+=18)for(let y=37;y<512;y+=18)dot(bg,x,y,.82,"#244f4645");
+  for(const x of [36,684])for(const y of [37,505]){
+    line(bg,x-6,y,x+6,y,"#58726a");line(bg,x,y-6,x,y+6,"#58726a");
+  }
+  const sun=bg.createLinearGradient(0,54,0,248);
+  sun.addColorStop(0,"#f48148"); sun.addColorStop(1,"#d44d21");
+  dot(bg,516,161,99,sun);
+  const tint=c.createLinearGradient(0,64,0,460);
+  tint.addColorStop(0,"#fffbed"); tint.addColorStop(.48,"#e6eee1");tint.addColorStop(1,"#a4c5b2");
+  function render(){
+    pending=false;
+    c.clearRect(0,0,720,540);
+    c.drawImage(sky,0,0,720,540);
+    const a=Math.cos(yaw), b=Math.sin(yaw);
+    const corners=[[-X,-Z],[X,-Z],[X,Z],[-X,Z]].map(([x,z])=>[a*x+b*z,a*z-b*x]);
+    const depth=Math.abs(a)*Z+Math.abs(b)*X;
+    const base=offset=>{
+      const shape=new Path2D();
+      for(const [u,d] of corners)shape.lineTo(360+u,mid+.455*d+offset);
+      shape.closePath();return shape;
+    };
+    c.save();
+    c.shadowColor="#173d384a";c.shadowOffsetY=24;c.shadowBlur=36;
+    c.fillStyle=ink;c.fill(base(34));c.restore();
+    // Exposed strata on the two camera-facing edges.
+    for(let i=0;i<4;i++){
+      const [l,d]=corners[i], [r,e]=corners[(i+1)%4];
+      if(l<=r)continue;
+      const colors=d>e?["#386b5d","#edd3aa","#b85a34","#225246"]:["#123f39","#edac6c","#964328","#092f2b"];
+      const cuts=[0,11,15,19,36];
+      const rock=(t,k)=>mid+.455*(d+(e-d)*t)+cuts[k]+(k&&k<4?3*Math.sin(t*6.283):0);
+      for(let k=0;k<4;k++){
+        c.beginPath();
+        for(let j=0;j<=32;j++)c.lineTo(360+l+(r-l)*j/32,rock(j/32,k));
+        for(let j=32;j>=0;j--)c.lineTo(360+l+(r-l)*j/32,rock(j/32,k+1));
+        c.closePath();c.fillStyle=c.strokeStyle=colors[k];c.lineWidth=1;c.fill();c.stroke();
+      }
+    }
+    c.fillStyle=tint;c.fill(base(0));
+    // Keep the contour spacing readable on narrow canvases.
+    const count=canvas.clientWidth<460 ? 64 : 90;
+    for(let row=0;row<count;row++){
+      const d=depth*((row+.5)*2/count-1), y=mid+.455*d;
+      let left=-Infinity,right=Infinity;
+      if(Math.abs(a)>1e-7){
+        const u=b*d/a,w=X/Math.abs(a);
+        left=u-w;right=u+w;
+      }
+      if(Math.abs(b)>1e-7){
+        const u=-a*d/b,w=Z/Math.abs(b);
+        left=Math.max(left,u-w);right=Math.min(right,u+w);
+      }
+      const points=Math.ceil((right-left)/2.7);
+      c.beginPath();
+      for(let k=0;k<=points;k++){
+        const u=left+(right-left)*k/points;
+        c.lineTo(360+u,y-.89*sample(a*u-b*d,b*u+a*d));
+      }
+      c.fillStyle=tint;c.fill();c.strokeStyle=ink;c.lineWidth=(row%5===0?1.8:1.02)*(90/count);c.stroke();
+    }
+    c.strokeStyle=ink;c.lineWidth=1.2;
+    for(let i=0;i<4;i++){
+      const [l,d]=corners[i], [r,e]=corners[(i+1)%4];
+      if(l>r)line(c,360+l,mid+.455*d,360+r,mid+.455*e,ink,1.4);
+    }
+    const degrees=(Math.round((yaw-initial)*180/Math.PI)%360+360)%360;
+    canvas.setAttribute("aria-valuenow",String(degrees));
+    canvas.setAttribute("aria-valuetext",degrees+" degrees");
+  }
+  function turn(rad) {
+    yaw=rad;
+    if(!pending){pending=true;requestAnimationFrame(render);}
+  }
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    drag={id:e.pointerId,x:e.clientX,start:yaw,width:canvas.getBoundingClientRect().width};
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove=e=>{
+    if(drag?.id===e.pointerId)turn(drag.start+(e.clientX-drag.x)*Math.PI*1.6/drag.width);
+  };
+  canvas.onlostpointercapture=()=>{drag=null;};
+  const step=Math.PI/12;
+  canvas.onkeydown=e=>{
+    const next={ArrowLeft:yaw-step,ArrowRight:yaw+step,ArrowDown:yaw-step,
+      ArrowUp:yaw+step,Home:initial,End:initial+359*Math.PI/180};
+    if(Object.hasOwn(next,e.key)){e.preventDefault();turn(next[e.key]);}
+  };
+  $("#turn-left").onclick=()=>turn(yaw-step);
+  $("#turn-right").onclick=()=>turn(yaw+step);
+  $("#reset-view").onclick=()=>turn(initial);
+  $("#redraw").onclick=()=>{generate();turn(initial);};
+  generate();render();
+  if("ResizeObserver" in window)new ResizeObserver(()=>turn(yaw)).observe(canvas);
 }
-terrain();
-$("#redraw").onclick = terrain;
+makeTerrain();
 
 // Actual rank pairs from the matched-order benchmark. Lower rank numbers come first.
 function ranks() {
@@ -181,3 +279,55 @@ function revealLinkedProject(){
 }
 window.addEventListener("hashchange", revealLinkedProject);
 revealLinkedProject();
+
+// Give each resting surface a local light source. No animation loop runs at idle.
+function tilt(target,surface,amount){
+  let frame=0;
+  function reset(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    for(const name of ["roll","pitch","spot","panX","panY"])surface.style.removeProperty("--"+name);
+  }
+  target.addEventListener("pointermove",event=>{
+    if(!mouse.matches||lowMotion.matches||event.pointerType==="touch"||frame)return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      const b=target.getBoundingClientRect();
+      if(!b.width||!b.height)return;
+      const x=(event.clientX-b.left)/b.width, y=(event.clientY-b.top)/b.height;
+      const s=surface.style;
+      s.setProperty("--roll",((x-.5)*amount*2)+"deg");
+      s.setProperty("--pitch",((.5-y)*amount*1.5)+"deg");
+      s.setProperty("--spot",x*100+"% "+y*100+"%");
+      s.setProperty("--panX",(x-.5)*2+"%");
+      s.setProperty("--panY",(y-.5)*3+"%");
+    });
+  });
+  target.addEventListener("pointerleave",reset);
+  target.addEventListener("pointercancel",reset);
+  lowMotion.addEventListener("change",reset);
+}
+for(const card of cards)tilt(card.querySelector(".open"),card.querySelector(".art"),6);
+for(const panel of document.querySelectorAll(".rows article"))tilt(panel,panel,2);
+tilt($(".photo"),$(".photo"),10);
+if("IntersectionObserver" in window && !lowMotion.matches) {
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      observer.unobserve(entry.target);
+      entry.target.classList.add("entering");
+    }
+  },{threshold:.09});
+  document.querySelectorAll(".card,.rows,.story,footer .wrap").forEach(el=>observer.observe(el));
+}
+// Echo the terrain in the contact section with a family of orbital curves.
+const echo=pen("#echo");
+for(let j=0;j<48;j++){
+  echo.beginPath();
+  for(let i=0;i<=240;i++){
+    const a=i*Math.PI/120, t=j/47;
+    const x=280+216*Math.cos(a)+35*Math.sin(2*a+t*3);
+    const y=148+57*Math.sin(a)+64*Math.cos(a*2+t*3)-31*Math.cos(a+2*t);
+    echo.lineTo(x,y);
+  }
+  echo.strokeStyle=j===22?"#ff844a":"#b0dec9aa";echo.lineWidth=j===22?2:1;echo.stroke();
+}
