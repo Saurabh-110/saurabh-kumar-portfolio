@@ -1,154 +1,157 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7ef">
-  <title>Saurabh Kumar — Data, machine learning &amp; software</title>
-  <meta name="description" content="Saurabh Kumar, IIT Kharagpur. Explore six projects in marketplace analytics, machine learning, mining engineering and software development.">
-  <meta property="og:title" content="Saurabh Kumar — Selected work">
-  <meta property="og:description" content="From marketplace delivery delays to ground vibration. Projects in data, machine learning and software.">
-  <link rel="icon" href="assets/mark.svg">
-  <link rel="stylesheet" href="style.css?v=relief1">
-  <script src="index.js?v=relief1" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1119">
+<title>Saurabh Kumar — From mines to models</title>
+<meta name="description" content="Explore Saurabh Kumar’s 3D journey from mining engineering at IIT Kharagpur to data analytics, machine learning and software development.">
+<meta property="og:title" content="Saurabh Kumar — From mines to models">
+<meta property="og:description" content="A working mine, a control room and a software lab. Six projects in one interactive portfolio.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/scene-0.webp" as="image">
+<link rel="stylesheet" href="style.css?v=mine1">
+<script defer src="index.js?v=mine1"></script>
 </head>
-<body id="home">
-<a class="skip" href="#work">Skip to work</a>
-<header class="wrap">
-  <a class="brand" href="#home" aria-label="Saurabh Kumar home"><img src="assets/mark.svg" alt="" width="40" height="40">Saurabh Kumar</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
-  <a class="outline" href="#contact">Get in touch <span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></a>
-</header>
-<main>
-  <section class="hero wrap" aria-label="Introduction">
-    <div>
-      <div class="eyebrow"><i></i>IIT Kharagpur &nbsp;/&nbsp; Mining Engineering</div>
-      <h1>Saurabh<br><em>Kumar</em><span>.</span></h1>
-      <p>I use data and machine learning to study problems like late deliveries and ground vibration. I build software to make the results easier to explore.</p>
-      <div class="actions"><a class="solid" href="#work">Explore work <span aria-hidden="true">↓</span></a><a class="textlink" href="resume.html">View résumé <span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></a></div>
-    </div>
-    <figure class="landscape">
-      <canvas id="terrain" width="1440" height="1080" role="slider" tabindex="0"
-        aria-label="Rotate 3D terrain" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"
-        aria-describedby="hint">Interactive terrain model</canvas>
-      <figcaption>
-        <span id="hint">Drag to rotate<span class="sr"> or use the arrow keys. Home resets the angle.</span></span>
-        <div class="controls">
-          <button id="turn-left" aria-label="Rotate left" title="Rotate left">←</button>
-          <button id="reset-view" aria-label="Reset view" title="Reset view"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 22 7v10l-10 5-10-5V7ZM2 7l10 5 10-5M12 12v10"/></svg></button>
-          <button id="turn-right" aria-label="Rotate right" title="Rotate right">→</button>
-          <button id="redraw" type="button"><span aria-hidden="true">↻</span> Redraw</button>
-        </div>
-      </figcaption>
-    </figure>
-  </section>
-  <section class="wrap section" id="work">
-    <div class="section-head">
-      <h2>Selected work<sup>06</sup></h2>
-      <div class="filters" role="group" aria-label="Filter projects">
-        <button type="button" aria-pressed="true" data-filter="all">All</button>
-        <button type="button" aria-pressed="false" data-filter="data">Analytics</button>
-        <button type="button" aria-pressed="false" data-filter="ml">Machine learning</button>
-        <button type="button" aria-pressed="false" data-filter="dev">Software</button>
-      </div>
-    </div>
-    <div id="count" role="status" class="sr"></div>
-    <div class="projects">
-      <article class="card" data-tags="data" id="olist">
-        <a class="open" href="#olist-notes" aria-haspopup="dialog">
-          <div class="art olist"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
-          <div class="meta">Operations analytics</div>
-          <h3>E-commerce operations intelligence<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
-          <p>Which sellers should a delivery team investigate first? Adjusting for destination and month moved one seller from 12th to 2nd.</p>
-        </a>
-        <div class="notes" id="olist-notes">
-          <div class="meta">SQL · PostgreSQL · Python · Streamlit</div>
-          <h4>Approach</h4><p>An order can have several items, payments and reviews. I summarized each table by order before joining them, so each of the 99,441 Olist orders counted once.</p>
-          <h4>What I found</h4><p>Across 91,862 matched orders, I compared each seller with peers shipping to the same state in the same month. One seller had 66 late deliveries against 24.67 expected. That put the seller second by excess delays, up from twelfth by volume.</p>
-          <h4>Context</h4><p>The dashboard’s January 2017 to August 2018 window had 6,531 late deliveries out of 96,203 with valid dates. A 6.79% late rate is a starting point for investigating delays. It does not establish seller responsibility.</p>
-          <a class="solid" href="#contact">Discuss this project ↓</a>
-        </div>
-      </article>
-      <article class="card" data-tags="ml" id="blast">
-        <a class="open" href="#blast-notes" aria-haspopup="dialog">
-          <div class="art blast"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
-          <div class="meta">Machine learning · Thesis</div>
-          <h3>BlastIQ<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
-          <p>I compared five models on 1,200 simulated blasts to see how closely they could estimate peak ground vibration.</p>
-        </a>
-        <div class="notes" id="blast-notes">
-          <div class="meta">Python · scikit-learn · XGBoost · SHAP</div>
-          <h4>Approach</h4><p>I generated a dataset with nine inputs and trained each model on the same 960 cases. I measured errors on the remaining 240 after converting predictions back to millimetres per second.</p>
-          <h4>What I found</h4><p>Random Forest had the lowest mean absolute error at 0.2374 mm/s with an R² of 0.9919 in the saved run. SHAP ranked scaled distance first for XGBoost.</p>
-          <h4>Context</h4><p>The simulator uses scaled distance to generate its target, so strong performance is expected. Testing on independent field data would be essential before drawing conclusions about real sites.</p>
-          <a class="solid" href="https://github.com/Saurabh-110/blast-ppv-prediction">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
-        </div>
-      </article>
-      <article class="card" data-tags="dev" id="tutor">
-        <a class="open" href="#tutor-notes" aria-haspopup="dialog">
-          <div class="art tutor"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
-          <div class="meta">Software · Applied AI</div>
-          <h3>LeetCode AI Tutor<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
-          <p>A Chrome extension that gives a programmer one hint at a time and leaves the next step to them.</p>
-        </a>
-        <div class="notes" id="tutor-notes">
-          <div class="meta">JavaScript · Flask · Gemini API</div>
-          <h4>Approach</h4><p>I wanted a way to ask for a nudge without leaving the coding problem or seeing a finished solution. A browser extension reads the problem context and connects to a local Flask service.</p>
-          <h4>What I found</h4><p>The tutor starts with a hint and offers progressively more detail. A timer offers help when a user has been stuck for a while. The user can explicitly ask for pseudocode or a complete explanation.</p>
-          <h4>Context</h4><p>Problem text, code and chat messages go through the local backend to Gemini. The API key stays in the backend.</p>
-          <a class="solid" href="https://github.com/Saurabh-110/LeetCode-AI-Tutor">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
-        </div>
-      </article>
-      <article class="card" data-tags="dev" id="path">
-        <a class="open" href="#path-notes" aria-haspopup="dialog">
-          <div class="art path"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
-          <div class="meta">Software · Algorithms</div>
-          <h3>Pathfinding visualizer<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
-          <p>Watch A*, Dijkstra, breadth-first search and depth-first search explore the same maze.</p>
-        </a>
-        <div class="notes" id="path-notes">
-          <div class="meta">React · TypeScript · Graph algorithms</div>
-          <h4>Approach</h4><p>A list of time complexities hides how a search behaves on a real grid. I built a visual comparison where each algorithm works on the same layout.</p>
-          <h4>What I found</h4><p>Following the visited cells makes the distinction between exploring the grid and finding a route visible. The final path shows what each search returned.</p>
-          <h4>Context</h4><p>A short route and a small search area are different outcomes. The maze and choice of algorithm change both.</p>
-          <a class="solid" href="https://github.com/Saurabh-110/Pathfinding-Algorithm-Visualization-Tool">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
-        </div>
-      </article>
-      <article class="card" data-tags="ml data" id="ore">
-        <a class="open" href="#ore-notes" aria-haspopup="dialog">
-          <div class="art ore"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
-          <div class="meta">Industrial analytics</div>
-          <h3>Iron ore quality prediction<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
-          <p>Can flotation plant readings estimate silica content while the lab result is still pending?</p>
-        </a>
-        <div class="notes" id="ore-notes">
-          <div class="meta">Python · Random Forest · XGBoost</div>
-          <h4>Approach</h4><p>Silica is an impurity in iron ore concentrate. I used process measurements to estimate its concentration between laboratory measurements.</p>
-          <h4>What I found</h4><p>I compared linear regression, Random Forest and XGBoost to examine how a nonlinear model handles interacting process variables.</p>
-          <h4>Context</h4><p>An estimate can highlight changes for review. Testing on later production runs would help establish how it handles shifts in plant conditions.</p>
-          <a class="solid" href="https://github.com/Saurabh-110/Quality-Prediction-of-Iron-Ore-Concentrate-using-Machine-Learning">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
-        </div>
-      </article>
-      <article class="card" data-tags="ml" id="rock">
-        <a class="open" href="#rock-notes" aria-haspopup="dialog">
-          <div class="art rock"><canvas width="1140" height="570" aria-hidden="true"></canvas></div>
-          <div class="meta">Computer vision</div>
-          <h3>Rock identification<span aria-hidden="true"><svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span></h3>
-          <p>A web app that takes a rock photograph and returns a predicted class using a convolutional neural network.</p>
-        </a>
-        <div class="notes" id="rock-notes">
-          <div class="meta">Python · TensorFlow · Keras · Flask</div>
-          <h4>Approach</h4><p>I explored whether a model could distinguish rock types from patterns in an image. I trained a convolutional network and connected it to a Flask web interface.</p>
-          <h4>What I found</h4><p>The interface lets a user submit a photograph and see the model’s prediction without running a notebook.</p>
-          <h4>Context</h4><p>Lighting, background and image scale can affect the result. A useful next test would compare photographs of the same sample across conditions.</p>
-          <a class="solid" href="https://github.com/Saurabh-110/Rock-Identification-using-deep-CNN">View on GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
-        </div>
-      </article>
-    </div>
-  </section>
-  <section class="wrap section split" id="experience">
-    <div><h2>Experience</h2><p class="muted">Product development, applied AI and web engineering.</p></div>
-    <div class="rows">
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</svg>
+<div id="stage">
+ <div id="viewport" role="group" aria-label="3D mine site">
+   <img id="still" src="assets/scene-0.webp" alt="A haul truck above a terraced open pit with conveyors and a mine headframe at sunset.">
+   <canvas id="world" aria-hidden="true"></canvas>
+ </div>
+ <div class="shade"></div>
+ <header>
+   <a href="#mine" class="brand"><img src="assets/mark.svg" width="36" height="36" alt="">Saurabh Kumar</a>
+   <nav aria-label="Main" id="nav"><a href="#mine" aria-current="page">Journey</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
+   <div class="end"><a class="resume" href="resume.html">Résumé <svg class="out"><use href="#arrow"/></svg></a>
+   <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></div>
+ </header>
+ <main aria-live="polite">
+   <section id="mine" class="current">
+     <div class="kicker">IIT Kharagpur <b></b> Mining Engineering</div>
+     <h1>From mines<br>to <em>models.</em></h1>
+     <p>I’m Saurabh, a mining engineering graduate building my career in data analytics, machine learning and software development.</p>
+     <div class="actions"><a href="#plant" class="primary">Explore journey <svg><use href="#arrow"/></svg></a><a href="#work" class="secondary"><svg><use href="#grid"/></svg>All projects</a></div>
+   </section>
+   <section id="plant" hidden>
+     <div class="kicker">02 / 04 <b></b> Machine learning</div>
+     <h2>Reading<br>the <em>rock.</em></h2>
+     <p>My thesis began with ground vibration. I tested five models on 1,200 simulated blasts, then used SHAP to see which inputs shaped XGBoost’s predictions.</p>
+     <div class="actions"><a href="#blast-notes" class="primary">Explore BlastIQ <svg><use href="#arrow"/></svg></a><a class="secondary" href="#ore-notes">Ore quality <svg class="out"><use href="#arrow"/></svg></a></div>
+   </section>
+   <section id="control" hidden>
+     <div class="kicker">03 / 04 <b></b> Data analytics</div>
+     <h2>Beyond<br>the <em>count.</em></h2>
+     <p>Which sellers need a closer look? I used SQL to compare 91,862 orders by destination and month. One seller moved from 12th to 2nd in priority for review.</p>
+     <div class="actions"><a href="#olist-notes" class="primary">See the analysis <svg><use href="#arrow"/></svg></a><a class="secondary" href="#lab">Software lab <svg><use href="#arrow"/></svg></a></div>
+   </section>
+   <section id="lab" hidden>
+     <div class="kicker">04 / 04 <b></b> Software development</div>
+     <h2>Code you<br>can <em>see.</em></h2>
+     <p>I built a visualizer to compare four search algorithms on the same grid and an AI tutor that offers hints when you get stuck.</p>
+     <div class="actions"><a href="#path-notes" class="primary">Pathfinding <svg><use href="#arrow"/></svg></a><a href="#tutor-notes" class="secondary">AI Tutor <svg class="out"><use href="#arrow"/></svg></a></div>
+     <a class="contact" href="#about">Get in touch <svg class="out"><use href="#arrow"/></svg></a>
+   </section>
+ </main>
+ <div id="viewer" hidden>
+    <button id="reset" title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 .6 7M4 3v6h6"/></svg></button>
+    <span>Drag to orbit</span>
+ </div>
+ <footer>
+   <nav aria-label="Journey chapters" class="rail">
+     <a href="#mine" aria-current="step"><span>01</span>The mine</a>
+     <a href="#plant"><span>02</span>Process plant</a>
+     <a href="#control"><span>03</span>Control room</a>
+     <a href="#lab"><span>04</span>Software lab</a>
+   </nav>
+   <div class="stepper">
+    <button id="back" aria-label="Previous chapter"><svg class="left"><use href="#arrow"/></svg></button>
+    <button id="next" aria-label="Next chapter"><svg><use href="#arrow"/></svg></button>
+   </div>
+ </footer>
+</div>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <div class="bar"><a href="#work" id="all" hidden><svg class="left"><use href="#arrow"/></svg> All projects</a>
+    <span class="kicker" id="eyebrow">Portfolio</span><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div id="sheet"></div>
+</dialog>
+<noscript><a class="nojs" href="resume.html">Open my résumé for projects and contact details</a></noscript>
+<template id="work">
+<h2 id="panelTitle">Selected work<em>.</em></h2>
+<div class="filters" role="group" aria-label="Filter projects">
+<button data-filter="all" aria-pressed="true">All six</button><button data-filter="data" aria-pressed="false">Analytics</button><button data-filter="ml" aria-pressed="false">Machine learning</button><button data-filter="dev" aria-pressed="false">Software</button>
+</div>
+<div class="projects">
+<a class="project" data-tags="data" href="#olist-notes"><span class="num">01</span><div><h3>E-commerce operations intelligence</h3><p>SQL · PostgreSQL · Python · Streamlit</p></div><svg class="out"><use href="#arrow"/></svg></a>
+<a class="project" data-tags="ml" href="#blast-notes"><span class="num">02</span><div><h3>BlastIQ</h3><p>Python · scikit-learn · XGBoost · SHAP</p></div><svg class="out"><use href="#arrow"/></svg></a>
+<a class="project" data-tags="dev" href="#tutor-notes"><span class="num">03</span><div><h3>LeetCode AI Tutor</h3><p>JavaScript · Flask · Gemini API</p></div><svg class="out"><use href="#arrow"/></svg></a>
+<a class="project" data-tags="dev" href="#path-notes"><span class="num">04</span><div><h3>Pathfinding visualizer</h3><p>React · TypeScript · Graph algorithms</p></div><svg class="out"><use href="#arrow"/></svg></a>
+<a class="project" data-tags="ml data" href="#ore-notes"><span class="num">05</span><div><h3>Iron ore quality prediction</h3><p>Python · Random Forest · XGBoost</p></div><svg class="out"><use href="#arrow"/></svg></a>
+<a class="project" data-tags="ml" href="#rock-notes"><span class="num">06</span><div><h3>Rock identification</h3><p>Python · TensorFlow · Keras · Flask</p></div><svg class="out"><use href="#arrow"/></svg></a>
+</div></template>
+<template id="olist-notes">
+ <h2 id="panelTitle">E-commerce operations intelligence<em>.</em></h2>
+ <div class="stack">SQL · PostgreSQL · Python · Streamlit</div>
+ <p class="lead">Which sellers should a delivery team investigate first? Adjusting for destination and month moved one seller from 12th to 2nd.</p>
+ <h4>Approach</h4><p>An order can have several items, payments and reviews. I summarized each table by order before joining them, so each of the 99,441 Olist orders counted once.</p>
+ <h4>Outcome</h4><p>Across 91,862 matched orders, I compared each seller with peers shipping to the same state in the same month. One seller had 66 late deliveries against 24.67 expected. That put the seller second by excess delays, up from twelfth by late order count.</p>
+ <h4>Context</h4><p>The dashboard’s January 2017 to August 2018 window had 6,531 late deliveries out of 96,203 with valid dates. A 6.79% late rate is a starting point for investigating delays. It does not establish seller responsibility.</p>
+ <a class="primary" href="#about">Discuss this project <svg><use href="#arrow"/></svg></a>
+</template>
+<template id="blast-notes">
+ <h2 id="panelTitle">BlastIQ<em>.</em></h2>
+ <div class="stack">Python · scikit-learn · XGBoost · SHAP</div>
+ <p class="lead">I compared five models on 1,200 simulated blasts to see how closely they could estimate peak ground vibration.</p>
+ <h4>Approach</h4><p>I generated a dataset with nine inputs and trained each model on the same 960 cases. I measured errors on the remaining 240 after converting predictions back to millimetres per second.</p>
+ <h4>Outcome</h4><p>Random Forest had the lowest mean absolute error at 0.2374 mm/s with an R² of 0.9919 in the saved run. SHAP ranked scaled distance first for XGBoost.</p>
+ <h4>Context</h4><p>The simulator uses scaled distance to generate its target, so strong performance is expected. Testing on independent field data would be essential before drawing conclusions about real sites.</p>
+ <a class="primary" href="https://github.com/Saurabh-110/blast-ppv-prediction">View on GitHub <svg class="out"><use href="#arrow"/></svg></a>
+</template>
+<template id="tutor-notes">
+ <h2 id="panelTitle">LeetCode AI Tutor<em>.</em></h2>
+ <div class="stack">JavaScript · Flask · Gemini API</div>
+ <p class="lead">A Chrome extension that gives a programmer one hint at a time and leaves the next step to them.</p>
+ <h4>Approach</h4><p>I wanted a way to ask for a nudge without leaving the coding problem or seeing a finished solution. A browser extension reads the problem context and connects to a local Flask service.</p>
+ <h4>Outcome</h4><p>The tutor starts with a hint and offers progressively more detail. A timer offers help when a user has been stuck for a while. The user can explicitly ask for pseudocode or a complete explanation.</p>
+ <h4>Context</h4><p>Problem text, code and chat messages go through the local backend to Gemini. The API key stays in the backend.</p>
+ <a class="primary" href="https://github.com/Saurabh-110/LeetCode-AI-Tutor">View on GitHub <svg class="out"><use href="#arrow"/></svg></a>
+</template>
+<template id="path-notes">
+ <h2 id="panelTitle">Pathfinding visualizer<em>.</em></h2>
+ <div class="stack">React · TypeScript · Graph algorithms</div>
+ <p class="lead">Watch A*, Dijkstra, breadth-first search and depth-first search explore the same maze.</p>
+ <h4>Approach</h4><p>A list of time complexities hides how a search behaves on a real grid. I built a visual comparison where each algorithm works on the same layout.</p>
+ <h4>Outcome</h4><p>Following the visited cells makes the distinction between exploring the grid and finding a route visible. The final path shows what each search returned.</p>
+ <h4>Context</h4><p>A short route and a small search area are different outcomes. The maze and choice of algorithm change both.</p>
+ <a class="primary" href="https://github.com/Saurabh-110/Pathfinding-Algorithm-Visualization-Tool">View on GitHub <svg class="out"><use href="#arrow"/></svg></a>
+</template>
+<template id="ore-notes">
+ <h2 id="panelTitle">Iron ore quality prediction<em>.</em></h2>
+ <div class="stack">Python · Random Forest · XGBoost</div>
+ <p class="lead">Can flotation plant readings estimate silica content while the lab result is still pending?</p>
+ <h4>Approach</h4><p>Silica is an impurity in iron ore concentrate. I used process measurements to estimate its concentration between laboratory measurements.</p>
+ <h4>Outcome</h4><p>I compared linear regression, Random Forest and XGBoost to examine how a nonlinear model handles interacting process variables.</p>
+ <h4>Context</h4><p>An estimate can highlight changes for review. Testing on later production runs would help establish how it handles shifts in plant conditions.</p>
+ <a class="primary" href="https://github.com/Saurabh-110/Quality-Prediction-of-Iron-Ore-Concentrate-using-Machine-Learning">View on GitHub <svg class="out"><use href="#arrow"/></svg></a>
+</template>
+<template id="rock-notes">
+ <h2 id="panelTitle">Rock identification<em>.</em></h2>
+ <div class="stack">Python · TensorFlow · Keras · Flask</div>
+ <p class="lead">A web app that takes a rock photograph and returns a predicted class using a convolutional neural network.</p>
+ <h4>Approach</h4><p>I explored whether a model could distinguish rock types from patterns in an image. I trained a convolutional network and connected it to a Flask web interface.</p>
+ <h4>Outcome</h4><p>The interface lets a user submit a photograph and see the model’s prediction without running a notebook.</p>
+ <h4>Context</h4><p>Lighting, background and image scale can affect the result. A useful next test would compare photographs of the same sample across conditions.</p>
+ <a class="primary" href="https://github.com/Saurabh-110/Rock-Identification-using-deep-CNN">View on GitHub <svg class="out"><use href="#arrow"/></svg></a>
+</template>
+<template id="experience">
+ <h2 id="panelTitle">Experience<em>.</em></h2>
+<div class="rows">
       <article><div class="row"><h3>Camphy Private Limited</h3><small>Aug – Nov 2026</small></div>
         <b>Associate, Technology Development</b><p>I worked on location search with PostGIS and MapLibre, ranked recommendations in Python and tested real-time SOS alerts.</p></article>
       <article><div class="row"><h3>IITianCraft</h3><small>Internship</small></div>
@@ -156,10 +159,11 @@
       <article><div class="row"><h3>EnerzyFlow</h3><small>May – Jun 2025</small></div>
         <b>Full Stack Web Development Intern</b><p>I built responsive product pages and connected customer inquiry forms to a Node.js and MongoDB backend so the team could track requests.</p></article>
     </div>
-  </section>
-  <section class="wrap section split" id="about">
-    <div><h2>About me</h2><div class="photo"><img class="portrait" loading="lazy" src="assets/profilePic.png" width="150" height="178" alt="Portrait of Saurabh Kumar"></div></div>
-    <div class="story">
+  <a class="primary" href="resume.html">View résumé <svg class="out"><use href="#arrow"/></svg></a></template>
+<template id="about">
+<div class="profile"><img src="assets/profilePic.png" alt="Saurabh Kumar" width="82" height="92"><div><h2 id="panelTitle">Saurabh Kumar<em>.</em></h2>
+<div class="links"><a href="https://www.linkedin.com/in/saurabh-kumar-7692b1223/">LinkedIn <svg class="out"><use href="#arrow"/></svg></a><a href="https://github.com/Saurabh-110">GitHub <svg class="out"><use href="#arrow"/></svg></a></div></div></div>
+<div class="story">
       <h3>From mining engineering to data and software.</h3>
       <p>I studied Mining Engineering at IIT Kharagpur, earning my B.Tech. and M.Tech. in 2026. My thesis gave me a question I still ask in every project. How do I know a result is useful outside the dataset that produced it?</p>
       <p>That question led me to compare sellers serving the same destinations, look at where prediction errors grow and build tools that let people explore the results themselves.</p>
@@ -170,25 +174,6 @@
         <dt>Engineering</dt><dd>TypeScript, React, Flask, FastAPI, Node.js, Git</dd>
       </dl>
     </div>
-  </section>
-</main>
-<footer id="contact">
-  <canvas id="echo" width="1140" height="570" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="eyebrow"><i></i>Contact</div>
-    <h2>Let’s talk<em>.</em></h2>
-    <p>Have a role or a project in mind? Reach me on LinkedIn.</p>
-    <div class="actions">
-      <a class="solid" href="https://www.linkedin.com/in/saurabh-kumar-7692b1223/">LinkedIn <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
-      <a class="textlink" href="https://github.com/Saurabh-110">GitHub <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
-      <a class="textlink" href="resume.html">Résumé <svg aria-hidden="true" class="arr" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
-    </div>
-    <div class="base"><span>© 2026 Saurabh Kumar</span><a href="#home">Back to top ↑</a></div>
-  </div>
-</footer>
-<dialog id="detail" aria-labelledby="project-name">
-  <form method="dialog"><button aria-label="Close project" autofocus>×</button></form>
-  <div id="content"></div>
-</dialog>
+  <a class="primary" href="resume.html">View résumé <svg class="out"><use href="#arrow"/></svg></a></template>
 </body>
 </html>

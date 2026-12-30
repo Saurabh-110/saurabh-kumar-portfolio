@@ -1,38 +1,44 @@
-# Saurabh Kumar · Portfolio
+# From mines to models · Saurabh Kumar
 
-[Portfolio](https://saurabh-110.github.io/saurabh-kumar-portfolio/) · [Printable résumé](https://saurabh-110.github.io/saurabh-kumar-portfolio/resume.html) · [LinkedIn](https://www.linkedin.com/in/saurabh-kumar-7692b1223/)
+[Explore the portfolio](https://saurabh-110.github.io/saurabh-kumar-portfolio/) · [Six projects](https://saurabh-110.github.io/saurabh-kumar-portfolio/#work) · [Printable résumé](https://saurabh-110.github.io/saurabh-kumar-portfolio/resume.html) · [LinkedIn](https://www.linkedin.com/in/saurabh-kumar-7692b1223/)
 
-Six case studies across analytics, machine learning and software development, alongside my experience and education at IIT Kharagpur.
+![A haul truck above the terraced pit at sunset](assets/scene-0.webp)
 
-- **Analytics** — how adjusting for destination and month changed the seller investigation order in Olist.
-- **Machine learning** — how I evaluated models for simulated ground vibration, iron ore quality and rock identification.
-- **Software** — how I built a hint-based coding assistant and compared pathfinding algorithms on the same grid.
+I studied mining engineering at IIT Kharagpur. My portfolio follows the questions that took me from studying rock and ground vibration to building data tools and software.
 
-## Explore in 3D
+| Scene | Work |
+| --- | --- |
+| [The mine](https://saurabh-110.github.io/saurabh-kumar-portfolio/#mine) | My background and the start of the journey |
+| [Process plant](https://saurabh-110.github.io/saurabh-kumar-portfolio/#plant) | Predicting vibration from simulated blasts and estimating iron ore quality |
+| [Control room](https://saurabh-110.github.io/saurabh-kumar-portfolio/#control) | Comparing Olist sellers across 91,862 orders matched by destination and purchase month |
+| [Software lab](https://saurabh-110.github.io/saurabh-kumar-portfolio/#lab) | Comparing pathfinding algorithms and building an AI tutor |
 
-Drag the mountain horizontally or use the arrow buttons to rotate it. The cube returns to the starting angle. **Redraw** generates a new landscape. Keyboard users can focus the terrain, rotate with the arrow keys and reset with Home.
+## Controls
 
-The terrain renderer projects a procedural height field onto a canvas and draws exposed rock layers underneath. It redraws on interaction or resize. Card tilt and entrance animations respect the system’s reduced-motion setting.
+Scroll, swipe vertically, press the left and right arrow keys or select a chapter. Drag the scene to change the camera angle and use the circular reset button to return. Open **Projects** to filter the case studies or jump to **Experience**, **About** or the résumé. Escape closes a detail panel.
 
 ## Run locally
 
-Serve the repository root with Python 3.
+From the repository root, run the following command with Python 3 and open [localhost:8000](http://localhost:8000).
 
 ```sh
 python -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000). The site uses HTML, CSS and JavaScript without a build step, external font requests or an API key.
+GitHub Pages serves the root of the main branch. No build step or API key is needed.
 
-## Project files
+- [index.html](index.html) contains the chapter text, case studies and profile.
+- [index.js](index.js) handles navigation, project filters and accessible dialogs.
+- [world.js](world.js) builds the geometry, lighting, dashboard textures and camera paths in Three.js.
+- [style.css](style.css) handles responsive layout, focus and reduced motion.
+- [resume.html](resume.html) provides a separate printable résumé.
 
-| File | Purpose |
-| --- | --- |
-| [index.html](index.html) | Project details, experience, skills and contact links |
-| [style.css](style.css) | Responsive layout, colors, typography and focus states |
-| [index.js](index.js) | Project filters, dialogs, terrain generator and project illustrations |
-| [resume.html](resume.html) | One-page public résumé with a print stylesheet |
+The renderer draws on demand and reuses geometry. Browsers without WebGL 2 display stills rendered from the same four views. Reduced motion skips camera transitions. The mine and lab are illustrations. The control room displays historical Olist results from January 2017 through August 2018. BlastIQ uses simulated records.
 
-The Olist graphic shows selected seller ranks from the matched-order analysis. The terrain and other project graphics are illustrations. The BlastIQ evaluation uses synthetic data.
+## Local dependencies
 
-To check a change, open the project filters, navigate each dialog by keyboard, try the mobile layout and print the résumé to A4. Publish through GitHub Pages from the repository root.
+[Manrope](assets/manrope-LICENSE.txt) and [Three.js](vendor/three-LICENSE.txt) are served locally. To rebuild the renderer dependency, install three@0.180.0 and esbuild locally, then run the following command from the repository root.
+
+```sh
+npx esbuild vendor/entry.mjs --bundle --format=esm --minify --outfile=vendor/three.js
+```
