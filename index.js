@@ -1,112 +1,308 @@
-"use strict";
-const $=s=>document.querySelector(s);
-const chapters=[...document.querySelectorAll("main section")];
-const links=[...document.querySelectorAll(".rail a")];
-const stage=$("#stage"),nav=$("#nav"),panel=$("#panel"),sheet=$("#sheet"),menu=$("#menu");
-const descriptions=[
-  "A loaded truck above a terraced open pit with a headframe and conveyors at sunset.",
-  "A mine headframe, hoist wheels and a conveyor carrying ore into a processing plant.",
-  "The control desk shows monthly Olist orders and late deliveries across Brazil.",
-  "A route through a 3D grid in the software lab, surrounded by server racks."
+import {stops,road,wrap,clamp,smooth,mapPath} from './road.js';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const canvas=$('#world'),sections=$$('section'),pins=$$('.pin'),still=$('#still');
+const panel=$('#panel'),sheet=$('#sheet'),ride=$('#ride'),film=$('#film'),filmCanvas=$('#film canvas');
+const menu=$('#menu'),nav=$('#nav'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const compact=matchMedia('(max-width:820px),(max-aspect-ratio:10/11)');
+const names=['campus','campus','blast','view','olist','tutor','office','view'];
+const positions=[0,0,.031,.449,.505,.767,stops.office[3],1.50];
+const views=[
+ [0,.35,0,93,0,.47],[0,5,-13,32,.14,.33],[-14,3,1,48,-.44,.49],
+ [0,.85,15,28,-.28,.41],[8,2.9,7,34,-.42,.26],[16,3,-3,30,1.19,.44],
+ [11,2,-14,26,1.39,.51],[0,1,1,97,-.38,.36]
 ];
-let current=0,focusReturn=null;
-function menuState(open){
- nav.classList.toggle("show",open);
- menu.setAttribute("aria-expanded",String(open));
+const keys=['olist','blast','ore','tutor','path','rock'];
+const mix=(a,b,f)=>a+(b-a)*f;
+const model={id:'campus',view:views[0],t:0,seat:0,walk:1,arrive:0,split:1,room:0,night:false,time:0,riding:0,mx:0,my:0,ratio:1};
+let scrollPos=0,offset=0,parked=null,trip=null,holding=null;
+let zoom=1,orbit=0,tilt=0,drag,pointerX=0,pointerY=0;
+let ready=false,render,dirty=true,frame=0,last=0,ratio=1,slow=0,lastPin=false;
+const spriteSheets=[],poster=new Image(),boarding=new Image();
+poster.src='assets/drive.webp';boarding.src='assets/board.webp';
+const markers=[[.47654,.25313],[.2942,.50781],[.58587,.45197],[.71732,.37296]];
+const pinned=$('#markers'),mode=$('#theme');
+function loadSheet(i){
+ const n=Math.floor((i%180+180)%180/20);
+ if(!spriteSheets[n]){
+  const img=new Image();img.src='assets/road-'+n+'.webp';spriteSheets[n]=img;
+ }
+ return spriteSheets[n];
+}
+function warm(){
+ if(!ready&&!reduce.matches){
+   const first=Math.floor(wrap(model.t)*180);
+   for(let i=0;i<9;i++)loadSheet(first+i*20);
+ }
+}
+function pinPositions(loc){
+ const rect=canvas.getBoundingClientRect();
+ for(let i=0;i<4;i++){
+   const pin=pins[i],w=pin.offsetWidth/2+6;
+   pin.style.left=Math.max(w,Math.min(rect.width-w,loc[i][0]*rect.width))+'px';
+   pin.style.top=loc[i][1]*rect.height+'px';
+ }
+}
+function fallback(){
+ const {t,seat,room,view,arrive}=model;
+ const cameraScale=Math.min(1.32,93/view[3]);
+ const scale=(cameraScale+seat*.6);
+ still.style.transform='translate(-50%,-50%) scale('+scale+')';
+ still.style.marginLeft=-(view[0]*.48)+'%';
+ still.style.marginTop=-(view[2]*.22)+'%';
+ if(!pinned.hidden){
+  const p=still.getBoundingClientRect(),rect=canvas.getBoundingClientRect();
+  pinPositions(markers.map(([x,y])=>[(p.left+p.width*x)/rect.width,(p.top+p.height*y)/rect.height]));
+ }
+ const car=$('#still i'),p=road(t);
+ car.style.display=scrollPos>.04||trip||parked!==null?'block':'none';
+ car.style.left=(.5+p.x/(77-p.z*.71))*100+'%';car.style.top=(.503+p.z/(117-p.z*1.04))*100+'%';
+ film.hidden=!trip||seat<.25||room;
+ if(film.hidden)return;
+ const ctx=filmCanvas.getContext('2d'),f=Math.floor(wrap(t)*180),img=loadSheet(f);
+ if(trip.start===0&&arrive===0&&seat<.84&&boarding.naturalWidth){ctx.drawImage(boarding,0,0,560,316);}
+ else if(img.naturalWidth)ctx.drawImage(img,f%5*560,Math.floor(f%20/5)*316,560,316,0,0,560,316);
+ else if(poster.naturalWidth)ctx.drawImage(poster,0,0,560,316);
+ film.style.opacity=clamp((seat-.25)*2);
+ filmCanvas.style.transform='scale('+(1+.18*(1-seat))+')';
+}
+function disableWorld(){
+ ready=false;render=null;document.body.classList.remove('live');
+ model.seat=trip?model.seat:0;dirty=true;if(trip)warm();wake();
+}
+function renderFrame(){
+ model.portrait=compact.matches;
+ model.ratio=Math.min(ratio,devicePixelRatio,1760/innerWidth,1220/innerHeight);
+ const onMap=scrollPos<.32&&!trip&&!holding&&zoom===1&&Math.abs(orbit)<.31;
+ document.body.classList.toggle('focused',scrollPos>.14||zoom>1.02||Math.abs(orbit)>.26);
+ if(lastPin!==onMap){pinned.hidden=!onMap;lastPin=onMap;}
+ if(ready){
+  try{
+   const loc=render(model);if(onMap&&loc)pinPositions(loc);
+  }catch(e){console.warn('Switching to the illustrated tour.',e);disableWorld();}
+ }
+ if(!ready)fallback();
+}
+function onScroll(){
+ if(trip||holding||panel.open)return;
+ const y=window.scrollY;
+ let n=0;
+ while(n<sections.length-1&&sections[n+1].offsetTop<=y)n++;
+ const old=scrollPos;
+ for(const section of sections){
+  const copy=section.firstElementChild;
+  const dist=(section.offsetTop-y)/section.offsetHeight;
+  const a=compact.matches?clamp(1+dist*5):clamp(1+dist*2.7);
+  const b=clamp(1.27-dist*1.55);
+  copy.style.opacity=Math.min(a,b);
+  copy.style.pointerEvents=(a<.4||b<.4)?'none':'auto';
+ }
+ scrollPos=n+clamp((y-sections[n].offsetTop)/sections[n].offsetHeight);
+ const step=Math.round(scrollPos),next=sections[step+1];
+ $('#scroll').href='#'+(next?.id||'home');
+ $('#scroll span').textContent=step===0?'Scroll to explore':next?'Continue tour':'Back to top';
+ if(Math.abs(scrollPos-old)>.0001){zoom=1;tilt=orbit=0;}
+ dirty=true;wake();
+}
+function scrolling(){
+ const x=Math.min(sections.length-1,scrollPos),i=Math.min(6,Math.floor(x)),n=Math.round(x),f=smooth(x-i);
+ const v=views[i].map((a,k)=>mix(a,views[i+1][k],f));
+ v[3]/=zoom;v[4]+=orbit;v[5]=Math.min(1.14,Math.max(.13,v[5]+tilt));
+ model.view=v;model.id=names[n];
+ let t=mix(positions[i],positions[i+1],f);
+ if(parked!==null){
+   // Preserve the actual car location after returning from a case study.
+   // Rejoin the scroll path over the following chapter rather than snapping.
+   const w=smooth(clamp(Math.abs(x-offset)));
+   const old=positions[Math.floor(offset)]||0;
+   const next=positions[Math.min(7,Math.floor(offset)+1)];
+   const origin=mix(old,next,smooth(offset-Math.floor(offset)));
+   const delta=wrap(parked-origin+.5)-.5;
+   t+=delta*(1-w);
+   if(w===1)parked=null;
+ }
+ model.t=t;
+ model.walk=(1-smooth(clamp((x-1)*4)))*(parked===null?1:0);
+ model.arrive=model.riding=model.seat=model.room=0;model.split=1;
+}
+function wake(){if(!frame&&!document.hidden)frame=requestAnimationFrame(tick);}
+function tick(now){
+ frame=0;
+ if(document.hidden||panel.open)return;
+ const dt=now-last;
+ if(!trip&&!dirty&&dt<58){wake();return;}
+ if(ready&&dt>110&&dt<1000){if(++slow>=5){ratio=Math.max(.58,ratio*.78);slow=0;}}
+ last=now;dirty=false;
+ model.time=reduce.matches?0:now*.001;
+ if(trip)travel(now);else scrolling();
+ model.mx+=.11*(pointerX-model.mx);model.my+=.11*(pointerY-model.my);
+ renderFrame();
+ if(trip||ready&&!reduce.matches&&!panel.open)wake();
+}
+function menuState(show){
+ nav.classList.toggle('show',show);menu.setAttribute('aria-expanded',String(show));
 }
 menu.onclick=()=>menuState(!nav.classList.contains('show'));
-document.addEventListener('click',e=>{
- if(!e.target.closest('#menu'))menuState(false);
-});
-function show(n){
- chapters.forEach((chapter,i)=>{
-   chapter.hidden=n!==i;
-   chapter.classList.toggle("current",i===n);
-   if(i===n)links[i].setAttribute("aria-current","step");
-   else links[i].removeAttribute("aria-current");
- });
- current=n;stage.dataset.scene=n;
- const still=$("#still");
- still.src="assets/scene-"+n+".webp";still.alt=descriptions[n];
- $("#viewport").setAttribute("aria-label",links[n].textContent.slice(2).trim()+" scene");
- window.dispatchEvent(new CustomEvent('chapter',{detail:n}));
+mode.onclick=()=>{
+ model.night=!model.night;document.body.classList.toggle('night',model.night);
+ mode.setAttribute('aria-pressed',String(model.night));
+ mode.querySelector('use').setAttribute('href',model.night?'#sun':'#moon');
+ still.querySelector('img').src='assets/'+(model.night?'night':'island')+'.webp';
+ dirty=true;wake();
+};
+function reset(){zoom=1;orbit=tilt=0;dirty=true;wake();}
+$('#reset').onclick=reset;
+for(const [id,d] of [['plus',.13],['minus',-.13]]){
+ $('#'+id).onclick=()=>{zoom=Math.max(.77,Math.min(1.38,+((zoom+d).toFixed(2))));dirty=true;wake()};
 }
-function dialog(id){
+canvas.onpointerdown=e=>{
+ if(!ready||!e.isPrimary||e.button||trip)return;
+ canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,u:orbit,v:tilt};
+};
+canvas.onlostpointercapture=()=>drag=null;
+window.addEventListener('pointermove',e=>{
+ if(trip){pointerX=e.clientX/innerWidth*2-1;pointerY=1-e.clientY/innerHeight*2;return;}
+ if(!drag)return;
+ orbit=drag.u+(drag.x-e.clientX)*4.4/innerWidth;
+ tilt=drag.v+(e.clientY-drag.y)*1.6/innerHeight;dirty=true;wake();
+});
+document.addEventListener('visibilitychange',wake);
+window.addEventListener('resize',()=>{onScroll();dirty=true;wake()});
+window.addEventListener('scroll',onScroll,{passive:true});
+reduce.onchange=()=>{if(trip)finish();dirty=true;wake()};
+const here=$('#here'),statusText=$('#status'),trail=$('#trail');
+$('#circuit').setAttribute('d',mapPath());
+function dot(node,t){
+ const p=road(t);node.setAttribute('cx',p.x);node.setAttribute('cy',p.z);
+}
+let rides=0,focusReturn;
+function depart(id){
+ if(!keys.includes(id))return;
+ const destinationImage=new Image();destinationImage.src='assets/'+id+'.webp';
+ if(panel.open)panel.close();
+ const checkpoint=holding;
+ if(holding)history.replaceState(null,'','#'+id+'-notes');
+ holding=null;
+ const start=model.t,end=stops[id][3];
+ const dist=wrap(end-start);
+ const same=dist<.002||dist>.998;
+ const drive=rides?1650+dist*1800:2270+dist*2190;
+ const enter=checkpoint&&model.seat>.9?0:rides?1050:1370;
+ trip={start,dist:same?0:dist,drive,enter,begin:performance.now(),id,walk:model.walk,view:model.view.slice(),exit:998};
+ pointerX=pointerY=0;
+ if(same||reduce.matches){finish();return;}
+ $('#destination').textContent=stops[id][2];
+ $('#meter').style.width='0%';dot($('#goal'),end);dot(here,start);
+ statusText.textContent='Boarding';
+ document.body.classList.add('riding');ride.hidden=false;$('#skip').focus({preventScroll:true});
+ warm();wake();
+}
+function travel(now){
+ const {id,begin,start,dist,enter,drive,exit,walk,view}=trip;
+ const elapsed=now-begin,e=enter?smooth(clamp(elapsed/enter)):1;
+ const u=clamp((elapsed-enter)/drive),a=clamp((elapsed-enter-drive)/exit);
+ const progress=u*u*(3-2*u);
+ model.id=id;model.t=start+progress*dist;
+ model.walk=walk*(1-smooth(clamp((e-.31)*2.61)))+smooth(clamp((a-.16)*1.65));
+ model.view=view;model.seat=e*(1-smooth(clamp((a-.2)/.73)));
+ model.split=1-e;model.arrive=a;model.riding=u;
+ const featured=id==='olist'||id==='path';
+ model.room=featured&&a>.95?clamp((a-.95)*20):0;
+ if(a>0)model.split=0;
+ dot(here,model.t);trail.setAttribute('d',mapPath(model.t,dist*(1-progress)));
+ $('#meter').style.width=100*clamp(elapsed/(enter+drive+exit))+'%';
+ const label=e<1?'Boarding':a>0?'Arriving':'Passenger view';
+ if(label!==statusText.textContent)statusText.textContent=label;
+ if(elapsed>enter+drive+exit+(featured?650:220))finish();
+}
+function finish(){
+ if(!trip)return;
+ const id=trip.id;rides++;model.t=parked=stops[id][3];offset=scrollPos;
+ model.seat=0;model.arrive=1;model.split=0;model.walk=1;model.id=id;
+ model.room=(id==='olist'||id==='path')?1:0;
+ trip=holding=null;ride.hidden=true;film.hidden=true;document.body.classList.remove('riding');
+ renderFrame();openPanel(id+'-notes');
+}
+$('#skip').onclick=finish;
+$('#reroute').onclick=()=>{
+ if(!trip)return;
+ holding={...trip,elapsed:performance.now()-trip.begin};trip=null;
+ openPanel('work');
+};
+function openPanel(id){
  const source=document.getElementById(id);
  if(!(source instanceof HTMLTemplateElement))return;
- const detail=id.endsWith("-notes");
- $("#all").hidden=!detail;$("#eyebrow").hidden=detail;
- $("#eyebrow").textContent=id==="work"?"Project index":id==="experience"?"Career":"About & contact";
+ const detail=id.endsWith('-notes');
+ $('#all').hidden=!detail;$('#eyebrow').hidden=detail;
+ $('#eyebrow').textContent=id==='work'?(holding?'Choose a new stop':'Project index'):id==='about'?'About & contact':'Career';
  sheet.replaceChildren(source.content.cloneNode(true));
- if(!panel.open){
-   focusReturn=document.activeElement;
-   panel.showModal();
+ if(detail){
+   const key=id.slice(0,-6);
+   if(keys.includes(key)){
+    const img=new Image();img.src='assets/'+key+'.webp';img.alt=key==='olist'?'Olist order volume, delivery rates and seller ranks':key==='path'?'Pathfinding grid in the algorithm lab':stops[key][2]+' on the island';img.className='shot';sheet.querySelector('.lead').after(img);
+   }
+   const next=keys[(keys.indexOf(key)+1)%keys.length];
+   const link=document.createElement('a');link.className='again';link.href='#'+next+'-notes';link.textContent='Next stop · '+stops[next][2]+' →';sheet.append(link);
  }
- panel.scrollTop=0;$("#dismiss").focus({preventScroll:true});
- sheet.querySelectorAll("[data-filter]").forEach(button=>{
-   button.onclick=()=>{
-     sheet.querySelectorAll("[data-filter]").forEach(el=>el.setAttribute("aria-pressed",String(el===button)));
-     const tag=button.dataset.filter;
-     sheet.querySelectorAll(".project").forEach(el=>el.hidden=tag!=="all"&&!el.dataset.tags.split(' ').includes(tag));
-   };
- });
-}
-function route(){
- const id=location.hash.slice(1);
- const n=chapters.findIndex(s=>s.id===id);
- menuState(false);
- if(n>=0||!id||id==="home"){
-   if(panel.open)panel.close();
-   show(n<0?0:n);
- }else dialog(id==="contact"?"about":id);
+ if(id==='work'){
+  const hint=document.createElement('p');hint.className='hint';
+  hint.textContent=reduce.matches?'Select a project for the case study.':'Choose a project to ride there with me. You can skip the ride at any time.';
+  sheet.querySelector('h2').after(hint);warm();
+  for(const el of $$('#sheet [data-filter]'))el.onclick=()=>{
+    for(const b of $$('#sheet [data-filter]'))b.setAttribute('aria-pressed',String(b===el));
+    for(const a of $$('#sheet .project'))a.hidden=el.dataset.filter!=='all'&&!a.dataset.tags.split(' ').includes(el.dataset.filter);
+  };
+ }
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;$('#dismiss').focus({preventScroll:true});
 }
 function closePanel(){
- if(panel.open)panel.close();
- history.replaceState(null,"","#"+chapters[current].id);
+ panel.close();
+ if(holding){trip=holding;trip.begin=performance.now()-trip.elapsed;holding=null;$('#skip').focus({preventScroll:true});wake();return;}
+
+ history.replaceState(null,'',location.pathname+location.search+'#'+sections[Math.round(scrollPos)].id);
  if(focusReturn?.isConnected)focusReturn.focus({preventScroll:true});
+ dirty=true;wake();
 }
-$("#dismiss").onclick=closePanel;
+$('#dismiss').onclick=closePanel;
 panel.oncancel=e=>{e.preventDefault();closePanel()};
 panel.onclick=e=>{
- if(e.target!==panel)return;
  const r=panel.getBoundingClientRect();
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();
+ if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closePanel();
 };
-function next(step){
- const n=(current+step+chapters.length)%chapters.length;
- history.replaceState(null,"","#"+chapters[n].id);show(n);
+function navigate(id){
+ if(keys.some(k=>k+'-notes'===id)){depart(id.slice(0,-6));return;}
+ if(['work','experience','about'].includes(id)){openPanel(id);return;}
+ const section=sections.find(s=>s.id===id);
+ if(section){
+   section.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
+   section.tabIndex=-1;section.focus({preventScroll:true});
+ }
 }
-$("#back").onclick=()=>next(-1);
-$("#next").onclick=()=>next(1);
-window.addEventListener("hashchange",route);
-window.addEventListener("keydown",e=>{
- if(panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
- if(e.key==="Escape")menuState(false);
- if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();next(e.key==="ArrowRight"?1:-1);}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#menu'))menuState(false);
+ const a=e.target.closest('a[href^="#"]');
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ if(!panel.open)focusReturn=a.closest('#nav')&&compact.matches?menu:a;
+ const id=a.hash.slice(1);
+ if(!holding)history.replaceState(null,'',a.hash);
+ navigate(id);
 });
-let lock=0,scroll=0,stamp=0;
-window.addEventListener("wheel",e=>{
- if(panel.open||e.ctrlKey||stage.offsetHeight>innerHeight+2||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;
- const now=performance.now();
- if(now-stamp>190)scroll=0;
- stamp=now;
- if(now<lock)return;
- scroll+=e.deltaY*(e.deltaMode?25:1);
- if(Math.abs(scroll)>52){
-   const by=Math.sign(scroll);scroll=0;lock=now+900;
-   if(current+by>=0&&current+by<4)next(by);
+window.addEventListener('keydown',e=>{
+ if(panel.open)return;
+ if(e.key==='Escape'){if(trip)finish();else menuState(false);}
+ if(trip||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();
+  const n=Math.round(scrollPos)+(e.key==='ArrowLeft'?-1:1);
+  if(sections[n])navigate(sections[n].id);
  }
-},{passive:true});
-let touch;
-stage.addEventListener("touchstart",e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
-stage.addEventListener("touchend",e=>{
- if(!touch||e.touches.length||stage.offsetHeight>innerHeight+2)return;
- const point=e.changedTouches[0],dy=touch.clientY-point.clientY;
- if(Math.abs(dy)>64&&Math.abs(dy)>Math.abs(point.clientX-touch.clientX)*1.5){
-   const by=Math.sign(dy);if(current+by>=0&&current+by<4)next(by);
- }
- touch=null;
-},{passive:true});
-route();
-// Pre-rendered illustrations remain usable if WebGL is unavailable.
-import("./world.js?v=mine1").catch(error=>{console.warn(error.message);stage.classList.remove('live');$("#viewer").hidden=true;});
+});
+onScroll();scrolling();pinned.hidden=false;fallback();
+const initial=location.hash.slice(1);
+if(['work','experience','about'].includes(initial)||initial.endsWith('-notes'))navigate(initial);
+import('./world.js?v=archipelago1').then(({createWorld})=>{
+ const draw=createWorld(canvas,disableWorld);
+ render=draw;ready=true;dirty=true;
+ renderFrame();if(ready){film.hidden=true;document.body.classList.add('live');wake()}
+}).catch(disableWorld);

@@ -3,85 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a1119">
-<title>Saurabh Kumar — From mines to models</title>
-<meta name="description" content="Explore Saurabh Kumar’s 3D journey from mining engineering at IIT Kharagpur to data analytics, machine learning and software development.">
-<meta property="og:title" content="Saurabh Kumar — From mines to models">
-<meta property="og:description" content="A working mine, a control room and a software lab. Six projects in one interactive portfolio.">
+<meta name="theme-color" content="#c7eaff">
+<title>Saurabh Kumar — One island, four stops</title>
+<meta name="description" content="Ride with Saurabh Kumar from mining engineering at IIT Kharagpur to machine learning, data analytics and software. Explore six projects on a miniature island.">
+<meta property="og:title" content="Saurabh Kumar · One island, four stops">
+<meta property="og:image" content="https://saurabh-110.github.io/saurabh-kumar-portfolio/assets/island.webp">
 <link rel="icon" href="assets/mark.svg">
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/scene-0.webp" as="image">
-<link rel="stylesheet" href="style.css?v=mine1">
-<script defer src="index.js?v=mine1"></script>
+<link rel="preload" href="assets/island.webp" as="image">
+<link rel="stylesheet" href="style.css?v=archipelago1">
+<script type="module" src="index.js?v=archipelago1"></script>
 </head>
 <body>
 <svg width="0" height="0" class="symbols" aria-hidden="true">
- <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
- <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7"/></symbol>
  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 13.4A9 9 0 0 1 10.6 3.2 9 9 0 1 0 20.8 13.4Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+ <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="1" width="14" height="22" rx="7"/><path d="M12 6v4"/></symbol>
+ <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 7-2 7-6 3 2-7z"/></symbol>
 </svg>
-<div id="stage">
- <div id="viewport" role="group" aria-label="3D mine site">
-   <img id="still" src="assets/scene-0.webp" alt="A haul truck above a terraced open pit with conveyors and a mine headframe at sunset.">
-   <canvas id="world" aria-hidden="true"></canvas>
+<div id="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="terrain">
+ <div id="still"><img src="assets/island.webp" alt="A miniature island with IIT Kharagpur, an open pit, a waterfall and two technology labs."><i></i></div>
+ <canvas id="world" aria-label="Island tour. Drag to rotate or use the map controls."></canvas>
+ <div id="film" hidden><canvas width="560" height="316"></canvas></div>
+ <div id="markers" aria-label="Island destinations">
+  <a href="#campus" class="pin">Campus</a>
+  <a href="#blast-notes" class="pin">Mine</a>
+  <a href="#olist-notes" class="pin">Data lab</a>
+  <a href="#tutor-notes" class="pin">Software studio</a>
  </div>
- <div class="shade"></div>
- <header>
-   <a href="#mine" class="brand"><img src="assets/mark.svg" width="36" height="36" alt="">Saurabh Kumar</a>
-   <nav aria-label="Main" id="nav"><a href="#mine" aria-current="page">Journey</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
-   <div class="end"><a class="resume" href="resume.html">Résumé <svg class="out"><use href="#arrow"/></svg></a>
-   <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></div>
- </header>
- <main aria-live="polite">
-   <section id="mine" class="current">
-     <div class="kicker">IIT Kharagpur <b></b> Mining Engineering</div>
-     <h1>From mines<br>to <em>models.</em></h1>
-     <p>I’m Saurabh, a mining engineering graduate building my career in data analytics, machine learning and software development.</p>
-     <div class="actions"><a href="#plant" class="primary">Explore journey <svg><use href="#arrow"/></svg></a><a href="#work" class="secondary"><svg><use href="#grid"/></svg>All projects</a></div>
-   </section>
-   <section id="plant" hidden>
-     <div class="kicker">02 / 04 <b></b> Machine learning</div>
-     <h2>Reading<br>the <em>rock.</em></h2>
-     <p>My thesis began with ground vibration. I tested five models on 1,200 simulated blasts, then used SHAP to see which inputs shaped XGBoost’s predictions.</p>
-     <div class="actions"><a href="#blast-notes" class="primary">Explore BlastIQ <svg><use href="#arrow"/></svg></a><a class="secondary" href="#ore-notes">Ore quality <svg class="out"><use href="#arrow"/></svg></a></div>
-   </section>
-   <section id="control" hidden>
-     <div class="kicker">03 / 04 <b></b> Data analytics</div>
-     <h2>Beyond<br>the <em>count.</em></h2>
-     <p>Which sellers need a closer look? I used SQL to compare 91,862 orders by destination and month. One seller moved from 12th to 2nd in priority for review.</p>
-     <div class="actions"><a href="#olist-notes" class="primary">See the analysis <svg><use href="#arrow"/></svg></a><a class="secondary" href="#lab">Software lab <svg><use href="#arrow"/></svg></a></div>
-   </section>
-   <section id="lab" hidden>
-     <div class="kicker">04 / 04 <b></b> Software development</div>
-     <h2>Code you<br>can <em>see.</em></h2>
-     <p>I built a visualizer to compare four search algorithms on the same grid and an AI tutor that offers hints when you get stuck.</p>
-     <div class="actions"><a href="#path-notes" class="primary">Pathfinding <svg><use href="#arrow"/></svg></a><a href="#tutor-notes" class="secondary">AI Tutor <svg class="out"><use href="#arrow"/></svg></a></div>
-     <a class="contact" href="#about">Get in touch <svg class="out"><use href="#arrow"/></svg></a>
-   </section>
- </main>
- <div id="viewer" hidden>
-    <button id="reset" title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 .6 7M4 3v6h6"/></svg></button>
-    <span>Drag to orbit</span>
- </div>
- <footer>
-   <nav aria-label="Journey chapters" class="rail">
-     <a href="#mine" aria-current="step"><span>01</span>The mine</a>
-     <a href="#plant"><span>02</span>Process plant</a>
-     <a href="#control"><span>03</span>Control room</a>
-     <a href="#lab"><span>04</span>Software lab</a>
-   </nav>
-   <div class="stepper">
-    <button id="back" aria-label="Previous chapter"><svg class="left"><use href="#arrow"/></svg></button>
-    <button id="next" aria-label="Next chapter"><svg><use href="#arrow"/></svg></button>
-   </div>
- </footer>
 </div>
+<header>
+ <a class="brand" href="#home"><strong>SK</strong>Saurabh Kumar</a>
+ <nav id="nav" aria-label="Main"><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
+ <div class="end">
+ <button id="theme" aria-label="Night mode" aria-pressed="false"><svg><use href="#moon"/></svg></button>
+ <a href="resume.html" class="resume">Résumé <svg class="out"><use href="#arrow"/></svg></a>
+ <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
+ </div>
+</header>
+<main>
+ <section id="home">
+  <div class="copy"><div class="kicker">IIT Kharagpur <b></b> Portfolio</div>
+   <h1>One island.<br><em>Four stops.</em></h1>
+   <p>I'm Saurabh. Follow my journey from mining engineering to data and software.</p>
+   <div class="actions"><a class="primary" href="#campus">Take the tour <svg><use href="#arrow"/></svg></a><a class="secondary" href="#work">All projects <svg class="out"><use href="#arrow"/></svg></a></div>
+  </div>
+ </section>
+ <section id="campus">
+  <div class="copy"><div class="kicker">01 <b></b> Campus</div>
+   <h2>Where it<br><em>started.</em></h2>
+   <p>I earned my B.Tech. and M.Tech. in mining engineering at IIT Kharagpur. My thesis began with a question. How well can we predict the vibration from a blast?</p>
+   <div class="actions"><a class="primary" href="#blast-notes">Ride to BlastIQ <svg><use href="#arrow"/></svg></a><a href="#about">My story ↗</a></div>
+  </div>
+ </section>
+ <section id="mine">
+  <div class="copy"><div class="kicker">02 <b></b> Mining &amp; ML</div>
+   <h2>Reading<br><em>the rock.</em></h2>
+   <p>I compared five models on 1,200 simulated blasts. I also built tools to estimate ore quality and identify rocks from images.</p>
+   <div class="choices"><a href="#blast-notes">BlastIQ</a><a href="#ore-notes">Ore quality</a><a href="#rock-notes">Rock identification</a></div>
+  </div>
+ </section>
+ <section id="bridge">
+  <div class="copy"><div class="kicker">The crossing <b></b> Skills</div>
+   <h2>From rock<br><em>to rows.</em></h2>
+   <p>I started by studying what lies beneath the surface. Today, I use SQL and Python to find patterns in orders, payments and delivery times.</p>
+   <div class="actions"><a class="primary" href="#olist-notes">Ride to the data lab <svg><use href="#arrow"/></svg></a></div>
+  </div>
+ </section>
+ <section id="data">
+  <div class="copy"><div class="kicker">03 <b></b> Data lab</div>
+   <h2>A different<br><em>ranking.</em></h2>
+   <p>Which sellers need a closer look? After matching 91,862 orders by destination and month, I found one seller moved from 12th to 2nd for review.</p>
+   <div class="actions"><a class="primary" href="#olist-notes">Explore Olist <svg><use href="#arrow"/></svg></a><a href="#work">All projects ↗</a></div>
+  </div>
+ </section>
+ <section id="software">
+  <div class="copy"><div class="kicker">04 <b></b> Software studio</div>
+   <h2>Learning<br><em>by building.</em></h2>
+   <p>Watch four search algorithms take on the same maze, or explore how a coding assistant can give one hint at a time.</p>
+   <div class="choices"><a href="#tutor-notes">AI tutor</a><a href="#path-notes">Pathfinding visualizer</a></div>
+  </div>
+ </section>
+ <section id="career">
+  <div class="copy"><div class="kicker">Island offices <b></b> Experience</div>
+   <h2>Tools for<br><em>people.</em></h2>
+   <p>At Camphy, IITianCraft and EnerzyFlow I worked on location search, AI support and customer inquiry tools.</p>
+   <div class="actions"><a class="primary" href="#experience">My experience <svg><use href="#arrow"/></svg></a></div>
+  </div>
+ </section>
+ <section id="contact">
+  <div class="copy"><div class="kicker">The overlook <b></b> Contact</div>
+   <h2>Let's<br><em>talk.</em></h2>
+   <p>Have a role or a question about my work? Find me on LinkedIn or explore the code on GitHub.</p>
+   <div class="actions"><a class="primary" href="https://www.linkedin.com/in/saurabh-kumar-7692b1223/">LinkedIn ↗</a><a href="https://github.com/Saurabh-110">GitHub ↗</a><a href="#home">Top ↑</a></div>
+  </div>
+ </section>
+</main>
+<footer>
+ <a href="#campus" id="scroll"><svg><use href="#mouse"/></svg> <span>Scroll to explore</span></a>
+ <div id="controls">
+  <span>Drag to rotate</span>
+  <button aria-label="Zoom out" id="minus">−</button><button aria-label="Zoom in" id="plus">+</button>
+  <button aria-label="Reset view" id="reset"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 .6 7M4 3v6h6"/></svg></button>
+ </div>
+</footer>
+<aside id="ride" hidden aria-label="Passenger ride">
+ <div class="ticket"><svg><use href="#compass"/></svg><div><small id="status">On the way</small><strong id="destination" aria-live="polite"></strong></div></div>
+ <button id="skip">Skip ride <svg><use href="#arrow"/></svg></button>
+ <button id="reroute">Change stop</button>
+ <div id="map"><svg viewBox="-31 -17 62 38"><path id="circuit"/><path id="trail"/><circle id="goal" r="2"/><circle id="here" r="2"/></svg></div>
+ <div id="meter"></div>
+</aside>
 <dialog id="panel" aria-labelledby="panelTitle">
-  <div class="bar"><a href="#work" id="all" hidden><svg class="left"><use href="#arrow"/></svg> All projects</a>
+ <div class="bar"><a href="#work" id="all" hidden><svg class="left"><use href="#arrow"/></svg> All projects</a>
     <span class="kicker" id="eyebrow">Portfolio</span><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <div id="sheet"></div>
 </dialog>
-<noscript><a class="nojs" href="resume.html">Open my résumé for projects and contact details</a></noscript>
+<noscript><a class="nojs" href="resume.html">Open résumé and project details</a></noscript>
 <template id="work">
 <h2 id="panelTitle">Selected work<em>.</em></h2>
 <div class="filters" role="group" aria-label="Filter projects">

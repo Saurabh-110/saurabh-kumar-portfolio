@@ -1,21 +1,23 @@
-# From mines to models · Saurabh Kumar
+# Saurabh Kumar · One island, four stops
 
-[Explore the portfolio](https://saurabh-110.github.io/saurabh-kumar-portfolio/) · [Six projects](https://saurabh-110.github.io/saurabh-kumar-portfolio/#work) · [Printable résumé](https://saurabh-110.github.io/saurabh-kumar-portfolio/resume.html) · [LinkedIn](https://www.linkedin.com/in/saurabh-kumar-7692b1223/)
+[Visit the island](https://saurabh-110.github.io/saurabh-kumar-portfolio/) · [Choose a project](https://saurabh-110.github.io/saurabh-kumar-portfolio/#work) · [Printable résumé](https://saurabh-110.github.io/saurabh-kumar-portfolio/resume.html) · [LinkedIn](https://www.linkedin.com/in/saurabh-kumar-7692b1223/)
 
-![A haul truck above the terraced pit at sunset](assets/scene-0.webp)
+![The campus, mine, data lab and software studio on a miniature island](assets/island.webp)
 
-I studied mining engineering at IIT Kharagpur. My portfolio follows the questions that took me from studying rock and ground vibration to building data tools and software.
+I studied mining engineering at IIT Kharagpur. This portfolio follows my path from studying ground vibration to analyzing orders and building software.
 
-| Scene | Work |
+## Take the passenger seat
+
+Scroll through the tour or use the left and right arrow keys. Select a project to ride with me to its location. **Change stop** redirects the jeep from its current position. **Skip ride** or Escape opens the case study immediately. Escape also closes a panel. The top navigation provides direct access to projects, experience and my résumé.
+
+| Destination | Case study |
 | --- | --- |
-| [The mine](https://saurabh-110.github.io/saurabh-kumar-portfolio/#mine) | My background and the start of the journey |
-| [Process plant](https://saurabh-110.github.io/saurabh-kumar-portfolio/#plant) | Predicting vibration from simulated blasts and estimating iron ore quality |
-| [Control room](https://saurabh-110.github.io/saurabh-kumar-portfolio/#control) | Comparing Olist sellers across 91,862 orders matched by destination and purchase month |
-| [Software lab](https://saurabh-110.github.io/saurabh-kumar-portfolio/#lab) | Comparing pathfinding algorithms and building an AI tutor |
-
-## Controls
-
-Scroll, swipe vertically, press the left and right arrow keys or select a chapter. Drag the scene to change the camera angle and use the circular reset button to return. Open **Projects** to filter the case studies or jump to **Experience**, **About** or the résumé. Escape closes a detail panel.
+| Data lab | [E-commerce operations intelligence](https://saurabh-110.github.io/saurabh-kumar-portfolio/#olist-notes) |
+| Blast research | [BlastIQ](https://saurabh-110.github.io/saurabh-kumar-portfolio/#blast-notes) |
+| Processing plant | [Iron ore quality prediction](https://saurabh-110.github.io/saurabh-kumar-portfolio/#ore-notes) |
+| Software studio | [AI coding tutor](https://saurabh-110.github.io/saurabh-kumar-portfolio/#tutor-notes) |
+| Algorithm lab | [Pathfinding visualizer](https://saurabh-110.github.io/saurabh-kumar-portfolio/#path-notes) |
+| Geology centre | [Rock identification](https://saurabh-110.github.io/saurabh-kumar-portfolio/#rock-notes) |
 
 ## Run locally
 
@@ -25,17 +27,22 @@ From the repository root, run the following command with Python 3 and open [loca
 python -m http.server 8000
 ```
 
-GitHub Pages serves the root of the main branch. No build step or API key is needed.
+GitHub Pages serves the root of the main branch. No API key, database or build step is required.
 
-- [index.html](index.html) contains the chapter text, case studies and profile.
-- [index.js](index.js) handles navigation, project filters and accessible dialogs.
-- [world.js](world.js) builds the geometry, lighting, dashboard textures and camera paths in Three.js.
-- [style.css](style.css) handles responsive layout, focus and reduced motion.
-- [resume.html](resume.html) provides a separate printable résumé.
+## How it works
 
-The renderer draws on demand and reuses geometry. Browsers without WebGL 2 display stills rendered from the same four views. Reduced motion skips camera transitions. The mine and lab are illustrations. The control room displays historical Olist results from January 2017 through August 2018. BlastIQ uses simulated records.
+- [index.html](index.html) provides the scroll chapters, navigation and six project templates.
+- [style.css](style.css) controls desktop and mobile layouts, night mode and reading areas.
+- [road.js](road.js) samples a closed Catmull–Rom spline by distance. The road, vehicle, GPS and mini-map all use these coordinates.
+- [world.js](world.js) builds the terrain, architecture, vegetation, driver, jeep and interior scenes using Three.js. Shared meshes, cached shadows and adaptive rendering resolution limit GPU work.
+- [index.js](index.js) coordinates scroll position, camera transitions, destination changes, keyboard controls and project dialogs.
+- [resume.html](resume.html) provides a standalone, printable résumé.
 
-## Local dependencies
+Drag the scene to orbit when WebGL 2 is available. Browsers without WebGL use an illustrated map and a sequence of 180 pre-rendered passenger frames. The reduced-motion setting skips the ride and opens project details directly.
+
+The island, buildings, driver, vehicle and pass are stylized illustrations. The Olist room displays historical results for January 2017 through August 2018. BlastIQ was evaluated on simulated data.
+
+## Dependencies
 
 [Manrope](assets/manrope-LICENSE.txt) and [Three.js](vendor/three-LICENSE.txt) are served locally. To rebuild the renderer dependency, install three@0.180.0 and esbuild locally, then run the following command from the repository root.
 
