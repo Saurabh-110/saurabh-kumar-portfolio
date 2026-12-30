@@ -695,8 +695,8 @@ function makeJeep(){
 }
 const mix=(a,b,t)=>a*(1-t)+b*t;
 export const hotspots=[[6.15,10.2,-15],[-15,1.3,5],[6,6.5,7],[17,7.72,-4]];
-export function createWorld(canvas,onFail){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
+export function createWorld(canvas,onFail,context=null,onRestore=()=>{}){
+ const renderer=new T.WebGLRenderer({canvas,context,antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  const camera=new T.PerspectiveCamera(32,1,.035,230),trucks=assemble(),car=makeJeep();
@@ -706,6 +706,11 @@ export function createWorld(canvas,onFail){
  const rooms={};
  let width=0,height=0,night=null,disposed=false;
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();disposed=true;onFail()});
+ canvas.addEventListener('webglcontextrestored',()=>{
+  // Three.js has rebuilt its GL state. Recreate the cached shadow and viewport.
+  disposed=false;width=height=0;renderer.shadowMap.needsUpdate=true;
+  onRestore();
+ });
  function draw(s){
   if(disposed)return;
   const {id,t,view,walk,time,seat,arrive,night:darkMode,mx,my,ratio,split,portrait}=s;

@@ -4,6 +4,7 @@ const canvas=$('#world'),sections=$$('section'),pins=$$('.pin'),still=$('#still'
 const panel=$('#panel'),sheet=$('#sheet'),ride=$('#ride'),film=$('#film'),filmCanvas=$('#film canvas');
 const menu=$('#menu'),nav=$('#nav'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const compact=matchMedia('(max-width:820px),(max-aspect-ratio:10/11)');
+const shortLandscape=matchMedia('(min-width:560px) and (max-height:540px)');
 const names=['campus','campus','blast','view','olist','tutor','office','view'];
 const positions=[0,0,.031,.449,.505,.767,stops.office[3],1.50];
 const views=[
@@ -16,9 +17,9 @@ const mix=(a,b,f)=>a+(b-a)*f;
 const model={id:'campus',view:views[0],t:0,seat:0,walk:1,arrive:0,split:1,room:0,night:false,time:0,riding:0,mx:0,my:0,ratio:1};
 let scrollPos=0,offset=0,parked=null,trip=null,holding=null;
 let zoom=1,orbit=0,tilt=0,drag,pointerX=0,pointerY=0;
-let ready=false,render,dirty=true,frame=0,last=0,ratio=1,slow=0,lastPin=false;
+let ready=false,render,dirty=true,frame=0,last=0,ratio=1,slow=0;
+let stalls=0,lightRides=false;
 const spriteSheets=[],poster=new Image(),boarding=new Image();
-poster.src='assets/drive.webp?v=forest2';boarding.src='assets/board.webp?v=forest2';
 const markers=[[.56503,.24405],[.31628,.477],[.57637,.39946],[.69596,.32481]];
 const pinned=$('#markers'),mode=$('#theme');
 function loadSheet(i){
@@ -29,22 +30,27 @@ function loadSheet(i){
  return spriteSheets[n];
 }
 function warm(){
- if(!ready&&!reduce.matches){
-   const first=Math.floor(wrap(model.t)*180);
-   for(let i=0;i<9;i++)loadSheet(first+i*20);
- }
+ if(!trip?.illustrated||reduce.matches)return;
+ if(!poster.src)poster.src='assets/drive.webp?v=forest2';
+ if(!boarding.src&&trip.start===0)boarding.src='assets/board.webp?v=forest2';
+ // Preload only the sheets the current route crosses, including the wrap at frame 180.
+ const first=wrap(model.t)*180;
+ const remaining=wrap(stops[trip.id][3]-model.t)*180;
+ for(let i=Math.floor(first/20);i<=Math.floor((first+remaining)/20);i++)loadSheet(i*20);
 }
 function pinPositions(loc){
  const rect=canvas.getBoundingClientRect();
- for(let i=0;i<4;i++){
-   const pin=pins[i],w=pin.offsetWidth/2+6;
+ const widths=pins.map(pin=>pin.offsetWidth/2+6);
+ for(let i=0;i<pins.length;i++){
+   const pin=pins[i],w=widths[i];
    pin.style.left=Math.max(w,Math.min(rect.width-w,loc[i][0]*rect.width))+'px';
    pin.style.top=loc[i][1]*rect.height+'px';
  }
 }
 function fallback(){
  const {t,seat,room,view,arrive}=model;
- const cameraScale=Math.min(1.32,103/view[3]);
+ // Limit the chapter's magnification before applying the visitor's zoom.
+ const cameraScale=Math.min(1.32,103/(view[3]*zoom))*zoom;
  const scale=(cameraScale+seat*.6);
  still.style.transform='translate(-50%,-50%) scale('+scale+')';
  still.style.marginLeft=-(view[0]*.48)+'%';
@@ -66,37 +72,46 @@ function fallback(){
  filmCanvas.style.transform='scale('+(1+.18*(1-seat))+')';
 }
 function disableWorld(){
- ready=false;render=null;document.body.classList.remove('live');
- model.seat=trip?model.seat:0;dirty=true;if(trip)warm();wake();
+ ready=false;render=null;drag=null;document.body.classList.remove('live');
+ if(trip){trip.illustrated=true;warm();}
+ if(!trip&&!holding)model.seat=0;
+ dirty=true;wake();
 }
 function renderFrame(){
- model.portrait=compact.matches;
+ model.portrait=compact.matches&&!shortLandscape.matches;
  model.ratio=Math.min(ratio,devicePixelRatio,1760/innerWidth,1220/innerHeight);
- const onMap=scrollPos<.32&&!trip&&!holding&&zoom===1&&Math.abs(orbit)<.31;
+ const onMap=scrollPos<.14&&!trip&&!holding&&!model.arrive&&zoom===1&&Math.abs(orbit)<.12&&Math.abs(tilt)<.12;
  document.body.classList.toggle('focused',scrollPos>.14||zoom>1.02||Math.abs(orbit)>.26);
- if(lastPin!==onMap){pinned.hidden=!onMap;lastPin=onMap;}
- if(ready){
+ if(pinned.hidden===onMap)pinned.hidden=!onMap;
+ const illustrated=trip?.illustrated||holding?.illustrated;
+ if(ready&&!illustrated){
   try{
    const loc=render(model);if(onMap&&loc)pinPositions(loc);
   }catch(e){console.warn('Switching to the illustrated tour.',e);disableWorld();}
  }
- if(!ready)fallback();
+ document.body.classList.toggle('live',ready&&!illustrated);
+ if(!ready||illustrated)fallback();
+ else film.hidden=true;
 }
 function onScroll(){
  if(trip||holding||panel.open)return;
- const y=window.scrollY;
+ const y=window.scrollY,viewport=canvas.clientHeight||innerHeight;
  let n=0;
  while(n<sections.length-1&&sections[n+1].offsetTop<=y)n++;
  const old=scrollPos;
  for(const section of sections){
   const copy=section.firstElementChild;
-  const dist=(section.offsetTop-y)/section.offsetHeight;
+  // If a chapter is taller than the screen, let readers reach its last
+  // button before fading the text or moving on to the next camera angle.
+  const top=section.offsetTop-y,height=section.offsetHeight;
+  const span=Math.min(height,viewport);
+  const dist=top>=0?top/span:Math.min(0,top+height-span)/span;
+  if(section===sections[n])scrollPos=n+clamp(-dist);
   const a=compact.matches?clamp(1+dist*5):clamp(1+dist*2.7);
   const b=clamp(1.27-dist*1.55);
   copy.style.opacity=Math.min(a,b);
   copy.style.pointerEvents=(a<.4||b<.4)?'none':'auto';
  }
- scrollPos=n+clamp((y-sections[n].offsetTop)/sections[n].offsetHeight);
  const step=Math.round(scrollPos),next=sections[step+1];
  $('#scroll').href='#'+(next?.id||'home');
  $('#scroll span').textContent=step===0?'Scroll to explore':next?'Continue tour':'Back to top';
@@ -131,13 +146,21 @@ function tick(now){
  const dt=now-last;
  if(!trip&&!dirty&&dt<30){wake();return;}
  // Sustained slow frames lower pixel cost on integrated graphics.
- if(ready&&!reduce.matches&&last&&!dirty){
+ if(ready&&!trip?.illustrated&&!reduce.matches&&last&&!dirty){
   slow=dt>61?slow+1:Math.max(0,slow-1);
-  if(slow>=6){ratio=Math.max(.59,ratio*.81);slow=0;}
+  if(slow>=6||dt>250){ratio=Math.max(.59,ratio*.81);slow=0;}
+  // Severe stalls can consume a whole ride on software renderers.
+  // Keep 3D for exploring the island and use the baked passenger frames in transit.
+  stalls=dt>250?stalls+1:Math.max(0,stalls-1);
+  if(stalls>=2||trip&&dt>600){
+   lightRides=true;
+   if(trip){trip.illustrated=true;warm();}
+  }
  }
  last=now;dirty=false;
  model.time=reduce.matches?0:now*.001;
- if(trip)travel(now);else scrolling();
+ if(trip){travel(now);if(!trip)return;}
+ else scrolling();
  model.mx+=.11*(pointerX-model.mx);model.my+=.11*(pointerY-model.my);
  renderFrame();
  if(trip||ready&&!reduce.matches&&!panel.open)wake();
@@ -156,7 +179,11 @@ mode.onclick=()=>{
 function reset(){zoom=1;orbit=tilt=0;dirty=true;wake();}
 $('#reset').onclick=reset;
 for(const [id,d] of [['plus',.13],['minus',-.13]]){
- $('#'+id).onclick=()=>{zoom=Math.max(.77,Math.min(1.38,+((zoom+d).toFixed(2))));dirty=true;wake()};
+ $('#'+id).onclick=()=>{
+   const next=Math.max(.77,Math.min(1.38,+((zoom+d).toFixed(2))));
+   zoom=Math.abs(next-1)<.065?1:next;
+   dirty=true;wake();
+ };
 }
 canvas.onpointerdown=e=>{
  if(!ready||!e.isPrimary||e.button||trip)return;
@@ -169,10 +196,14 @@ window.addEventListener('pointermove',e=>{
  orbit=drag.u+(drag.x-e.clientX)*4.4/innerWidth;
  tilt=drag.v+(e.clientY-drag.y)*1.6/innerHeight;dirty=true;wake();
 });
-document.addEventListener('visibilitychange',wake);
+document.addEventListener('visibilitychange',()=>{
+ last=0;
+ if(trip)trip.lastFrame=performance.now();
+ wake();
+});
 window.addEventListener('resize',()=>{onScroll();dirty=true;wake()});
 window.addEventListener('scroll',onScroll,{passive:true});
-reduce.onchange=()=>{if(trip)finish();dirty=true;wake()};
+reduce.onchange=()=>{if(reduce.matches&&trip)finish();dirty=true;wake()};
 const here=$('#here'),statusText=$('#status'),trail=$('#trail');
 $('#circuit').setAttribute('d',mapPath());
 function dot(node,t){
@@ -191,18 +222,23 @@ function depart(id){
  const same=dist<.002||dist>.998;
  const drive=rides?1650+dist*1800:2270+dist*2190;
  const enter=checkpoint&&model.seat>.9?0:rides?1050:1370;
- trip={start,dist:same?0:dist,drive,enter,begin:performance.now(),id,walk:model.walk,view:model.view.slice(),exit:998};
+ trip={start,dist,drive,enter,lastFrame:performance.now(),elapsed:0,id,walk:model.walk,view:model.view.slice(),exit:998,
+       illustrated:!ready||lightRides||!!checkpoint?.illustrated};
  pointerX=pointerY=0;
  if(same||reduce.matches){finish();return;}
  $('#destination').textContent=stops[id][2];
  $('#meter').style.width='0%';dot($('#goal'),end);dot(here,start);
  statusText.textContent='Boarding';
  document.body.classList.add('riding');ride.hidden=false;$('#skip').focus({preventScroll:true});
- warm();wake();
+ last=0;warm();wake();
 }
 function travel(now){
- const {id,begin,start,dist,enter,drive,exit,walk,view}=trip;
- const elapsed=now-begin,e=enter?smooth(clamp(elapsed/enter)):1;
+ // Advance only while the ride is visible. Bound a single frame's jump
+ // during shader compilation or a temporarily unresponsive graphics driver.
+ trip.elapsed+=Math.max(0,Math.min(180,now-trip.lastFrame));
+ trip.lastFrame=now;
+ const {id,elapsed,start,dist,enter,drive,exit,walk,view}=trip;
+ const e=enter?smooth(clamp(elapsed/enter)):1;
  const u=clamp((elapsed-enter)/drive),a=clamp((elapsed-enter-drive)/exit);
  const progress=u*u*(3-2*u);
  model.id=id;model.t=start+progress*dist;
@@ -218,18 +254,21 @@ function travel(now){
  if(label!==statusText.textContent)statusText.textContent=label;
  if(elapsed>enter+drive+exit+(featured?650:220))finish();
 }
+function endRide(){
+ trip=holding=null;ride.hidden=true;film.hidden=true;document.body.classList.remove('riding');
+}
 function finish(){
  if(!trip)return;
  const id=trip.id;rides++;model.t=parked=stops[id][3];offset=scrollPos;
  model.seat=0;model.arrive=1;model.split=0;model.walk=1;model.id=id;
  model.room=(id==='olist'||id==='path')?1:0;
- trip=holding=null;ride.hidden=true;film.hidden=true;document.body.classList.remove('riding');
+ endRide();
  renderFrame();openPanel(id+'-notes');
 }
 $('#skip').onclick=finish;
 $('#reroute').onclick=()=>{
  if(!trip)return;
- holding={...trip,elapsed:performance.now()-trip.begin};trip=null;
+ holding=trip;trip=null;
  openPanel('work');
 };
 function openPanel(id){
@@ -250,7 +289,7 @@ function openPanel(id){
  if(id==='work'){
   const hint=document.createElement('p');hint.className='hint';
   hint.textContent=reduce.matches?'Select a project for the case study.':'Choose a project to ride there with me. You can skip the ride at any time.';
-  sheet.querySelector('h2').after(hint);warm();
+  sheet.querySelector('h2').after(hint);
   for(const el of $$('#sheet [data-filter]'))el.onclick=()=>{
     for(const b of $$('#sheet [data-filter]'))b.setAttribute('aria-pressed',String(b===el));
     for(const a of $$('#sheet .project'))a.hidden=el.dataset.filter!=='all'&&!a.dataset.tags.split(' ').includes(el.dataset.filter);
@@ -261,11 +300,16 @@ function openPanel(id){
 }
 function closePanel(){
  panel.close();
- if(holding){trip=holding;trip.begin=performance.now()-trip.elapsed;holding=null;$('#skip').focus({preventScroll:true});wake();return;}
-
+ if(holding){
+  trip=holding;trip.lastFrame=performance.now();holding=null;last=0;
+  if(reduce.matches){finish();return;}
+  if(!ready){trip.illustrated=true;warm();}
+  $('#skip').focus({preventScroll:true});wake();return;
+ }
+ onScroll();
  history.replaceState(null,'',location.pathname+location.search+'#'+sections[Math.round(scrollPos)].id);
- if(focusReturn?.isConnected)focusReturn.focus({preventScroll:true});
- dirty=true;wake();
+ const target=focusReturn;
+ requestAnimationFrame(()=>{if(!panel.open&&!trip&&target?.isConnected)target.focus({preventScroll:true})});
 }
 $('#dismiss').onclick=closePanel;
 panel.oncancel=e=>{e.preventDefault();closePanel()};
@@ -302,12 +346,29 @@ window.addEventListener('keydown',e=>{
   if(sections[n])navigate(sections[n].id);
  }
 });
-onScroll();scrolling();pinned.hidden=false;fallback();
+// An in-tab fragment change can arrive while a ride or a dialog owns the page.
+window.addEventListener('hashchange',()=>{
+ const id=location.hash.slice(1)||'home';
+ if(!sections.some(s=>s.id===id)&&!(document.getElementById(id) instanceof HTMLTemplateElement))return;
+ if(panel.open)panel.close();
+ endRide();menuState(false);focusReturn=null;
+ onScroll();scrolling();navigate(id);
+});
+onScroll();scrolling();renderFrame();
+document.fonts.ready.then(onScroll);
 const initial=location.hash.slice(1);
 if(['work','experience','about'].includes(initial)||initial.endsWith('-notes'))navigate(initial);
-import('./world.js?v=forest2').then(async ({createWorld,landscapeReady})=>{
+async function startWorld(){
+ // Avoid downloading the renderer and texture atlases on fallback-only devices.
+ const context=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'});
+ if(!context)return;
+ const {createWorld,landscapeReady}=await import('./world.js?v=tour3');
  await landscapeReady;
- const draw=createWorld(canvas,disableWorld);
- render=draw;ready=true;dirty=true;
- renderFrame();if(ready){film.hidden=true;document.body.classList.add('live');wake()}
-}).catch(disableWorld);
+ const draw=createWorld(canvas,disableWorld,context,enableWorld);
+ function enableWorld(){
+  render=draw;ready=true;dirty=true;stalls=0;last=0;
+  renderFrame();wake();
+ }
+ enableWorld();
+}
+startWorld().catch(disableWorld);

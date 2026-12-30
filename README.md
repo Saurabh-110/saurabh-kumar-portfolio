@@ -39,7 +39,7 @@ GitHub Pages serves the root of the main branch. No API key, database or build s
 - [index.js](index.js) coordinates scroll position, camera transitions, destination changes, keyboard controls and project dialogs.
 - [resume.html](resume.html) provides a standalone, printable résumé.
 
-Drag the scene to orbit when WebGL 2 is available. Browsers without WebGL use an illustrated map and a sequence of 180 pre-rendered passenger frames. The reduced-motion setting skips the ride and opens project details directly.
+Drag the scene to orbit when WebGL 2 is available. Browsers without WebGL 2 skip the 3D downloads and use an illustrated map. When a ride starts, the map loads the relevant frames from a set of 180 pre-rendered passenger views. If the graphics driver stalls repeatedly, the tour can use those frames for the ride and return to 3D at the destination. The reduced-motion setting skips the ride and opens project details directly.
 
 The island is a real-time 3D diorama. The buildings, driver, vehicle and pass are stylized illustrations. The Olist room displays historical results for January 2017 through August 2018. BlastIQ was evaluated on simulated data.
 
@@ -48,6 +48,18 @@ The island is a real-time 3D diorama. The buildings, driver, vehicle and pass ar
 The two original AI-generated texture atlases are stored locally. [Escarpment](assets/escarpment.webp) supplies dry rock, damp slate, groundcover and exposed mine strata. [Canopy](assets/canopy.webp) supplies branches, flowers and hanging ferns. The renderer maps these materials onto procedural terrain, individual boulders and curved foliage meshes. Falling water follows a parabolic path from an uneven crest. A shader adds ripples, reflections, foam and fine streams, and instanced droplets break up the splash.
 
 The scene uses a cached shadow map and reduces pixel density after a sustained drop in frame rate. Enable reduced motion in your device settings to explore stationary views. If WebGL or the texture files are unavailable, the portfolio keeps the illustrated tour and project links available.
+
+## Browser checks
+
+The optional [Chromium tests](tests/test_portfolio.py) cover map labels, short screens, direct links, all six projects, reduced motion, zoom and changing stops. Run these commands in the repository root with Python 3 in a virtual environment.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+```
+
+The tests serve local files through Playwright and disable WebGL to exercise the fallback. To check the 3D renderer separately, open the local site with WebGL 2 enabled, drag to rotate, switch to night mode and take a ride.
 
 ## Dependencies
 
