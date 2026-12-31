@@ -1,6 +1,6 @@
 # Saurabh Kumar · One island, four stops
 
-[Visit the island](https://saurabh-110.github.io/saurabh-kumar-portfolio/) · [Choose a project](https://saurabh-110.github.io/saurabh-kumar-portfolio/#work) · [Printable résumé](https://saurabh-110.github.io/saurabh-kumar-portfolio/resume.html) · [LinkedIn](https://www.linkedin.com/in/saurabh-kumar-7692b1223/)
+[Visit the island](https://saurabh-110.github.io/saurabh-kumar-portfolio/) · [Choose a project](https://saurabh-110.github.io/saurabh-kumar-portfolio/#work) · [Résumé (PDF)](https://saurabh-110.github.io/saurabh-kumar-portfolio/assets/Saurabh_kumar_cv.pdf) · [LinkedIn](https://www.linkedin.com/in/saurabh-kumar-7692b1223/)
 
 ![The campus, mine, data lab and software studio on a miniature island](assets/island.webp)
 
@@ -37,7 +37,7 @@ GitHub Pages serves the root of the main branch. No API key, database or build s
 - [landscape.js](landscape.js) shapes the mine, river banks and cliff faces. Continuous water surfaces, animated foam and spray connect the bridge to the lower pool.
 - [world.js](world.js) builds the architecture, driver, jeep and interior scenes using Three.js. Shared meshes, cached shadows and adaptive rendering resolution limit GPU work.
 - [index.js](index.js) coordinates scroll position, camera transitions, destination changes, keyboard controls and project dialogs.
-- [resume.html](resume.html) provides a standalone, printable résumé.
+- [Saurabh_kumar_cv.pdf](assets/Saurabh_kumar_cv.pdf) is the downloadable résumé. The old `resume.html` URL redirects to this file.
 
 Drag the scene to orbit when WebGL 2 is available. Browsers without WebGL 2 skip the 3D downloads and use an illustrated map. When a ride starts, the map loads the relevant frames from a set of 180 pre-rendered passenger views. If the graphics driver stalls repeatedly, the tour can use those frames for the ride and return to 3D at the destination. The reduced-motion setting skips the ride and opens project details directly.
 
